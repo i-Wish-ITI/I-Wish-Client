@@ -1,5 +1,6 @@
 package com.iwish.client.util;
 
+import com.iwish.client.controller.ShellController;
 import java.io.IOException;
 import java.net.URL;
 import javafx.fxml.FXMLLoader;
@@ -12,7 +13,10 @@ import javafx.stage.Stage;
 /** Swaps the window's content between screens. */
 public final class Navigator {
 
+    private static final String SHELL = "fxml/C03_Shell.fxml";
+
     private static Stage stage;
+    private static ShellController shell;
 
     private Navigator() {
     }
@@ -34,23 +38,54 @@ public final class Navigator {
         }
     }
 
-    /** Loads the screen's FXML and shows it; returns the FXMLLoader so the caller can reach the controller. */
+    /**
+     * Shows a screen and returns its FXMLLoader so the caller can reach the controller.
+     * C01 and C02 fill the window. Every other screen goes inside the C03 shell (sidebar + top bar),
+     * so its FXML is only the page: about 856 x 610 at the smallest window size.
+     */
     public static FXMLLoader show(Screen screen) {
-        URL url = Navigator.class.getResource("/com/iwish/client/" + screen.fxml());
-        if (url == null) {
-            throw new IllegalStateException("Missing FXML: " + screen.fxml());
+        if (!screen.inShell()) {
+            shell = null; // the next sign in builds a new shell for the new user
+            FXMLLoader loader = loader(screen.fxml());
+            setScene(load(loader));
+            stage.setTitle("i-Wish | " + screen.title());
+            return loader;
         }
-        FXMLLoader loader = new FXMLLoader(url);
-        Parent root;
-        try {
-            root = loader.load();
-        } catch (IOException e) {
-            throw new IllegalStateException("Cannot load " + screen.fxml(), e);
+        if (shell == null) {
+            FXMLLoader shellLoader = loader(SHELL);
+            setScene(load(shellLoader));
+            shell = shellLoader.getController();
         }
-        Scene scene = new Scene(root, 1100, 700);
-        scene.getStylesheets().add(Navigator.class.getResource("/com/iwish/client/css/theme.css").toExternalForm());
-        stage.setScene(scene);
+        FXMLLoader loader = loader(screen.fxml());
+        shell.showPage(screen, load(loader));
         stage.setTitle("i-Wish | " + screen.title());
         return loader;
+    }
+
+    /** The shell on screen, or null on Sign in / Register. Use it for the sidebar badges. */
+    public static ShellController shell() {
+        return shell;
+    }
+
+    private static FXMLLoader loader(String fxml) {
+        URL url = Navigator.class.getResource(BASE + fxml);
+        if (url == null) {
+            throw new IllegalStateException("Missing FXML: " + fxml);
+        }
+        return new FXMLLoader(url);
+    }
+
+    private static Parent load(FXMLLoader loader) {
+        try {
+            return loader.load();
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot load " + loader.getLocation(), e);
+        }
+    }
+
+    private static void setScene(Parent root) {
+        Scene scene = new Scene(root, 1100, 700);
+        scene.getStylesheets().add(Navigator.class.getResource(BASE + "css/theme.css").toExternalForm());
+        stage.setScene(scene);
     }
 }

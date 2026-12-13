@@ -85,7 +85,7 @@ public class RegisterController extends AuthForm {
             data.put("birthday", day);
         }
         data.put("avatar", FIRST_AVATAR);
-        send(Protocol.REGISTER, data, reply -> onReply(reply, fullName));
+        send(Protocol.REGISTER, data, reply -> onReply(reply, fullName, mail));
     }
 
     // The date typed in the box, even if Enter was not pressed. Null when empty.
@@ -99,10 +99,10 @@ public class RegisterController extends AuthForm {
         return day;
     }
 
-    private void onReply(Message reply, String fullName) {
+    private void onReply(Message reply, String fullName, String mail) {
         if (reply.isOk()) {
             // REGISTER signs the new account in, no LOGIN needed
-            Session.start(reply.getData().get("user_id").getAsInt(), fullName, FIRST_AVATAR, 0);
+            Session.start(reply.getData().get("user_id").getAsInt(), fullName, mail, FIRST_AVATAR, 0);
             Navigator.show(Screen.C03_HOME);
             return;
         }

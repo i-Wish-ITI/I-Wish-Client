@@ -39,4 +39,9 @@ public enum Screen {
     public String fxml() {
         return fxml;
     }
+
+    // Sign in and Register fill the window, every other screen opens inside the C03 shell
+    public boolean inShell() {
+        return this != C01_SIGNIN && this != C02_REGISTER;
+    }
 }
