@@ -3,6 +3,7 @@ package com.iwish.client.controller;
 import com.iwish.client.net.Message;
 import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
+import com.iwish.client.util.Settings;
 import java.io.IOException;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -25,9 +26,6 @@ public abstract class AuthForm {
     // Same rule as the server (AuthHandler)
     protected static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
-    // Kept while the app runs, so both screens show the same address
-    private static String hostText = "127.0.0.1";
-    private static String portText = String.valueOf(Protocol.PORT);
     private static String connectedHost;
     private static int connectedPort;
 
@@ -47,10 +45,11 @@ public abstract class AuthForm {
     @FXML
     public void initialize() {
         current = this;
-        host.setText(hostText);
-        port.setText(portText);
-        host.textProperty().addListener((o, a, b) -> hostText = b);
-        port.textProperty().addListener((o, a, b) -> portText = b);
+        // Saved on this PC, the same address is on C01, C02 and C16
+        host.setText(Settings.host());
+        port.setText(Settings.port());
+        host.textProperty().addListener((o, a, b) -> Settings.setHost(b));
+        port.textProperty().addListener((o, a, b) -> Settings.setPort(b));
 
         passwordShown.textProperty().bindBidirectional(password.textProperty());
         showPassword.selectedProperty().addListener((o, a, b) -> {
