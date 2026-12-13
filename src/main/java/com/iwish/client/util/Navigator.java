@@ -57,8 +57,10 @@ public final class Navigator {
             setScene(load(shellLoader));
             shell = shellLoader.getController();
         }
+        // Title, sidebar and top bar first, so the page can change them while it loads (setSubtitle)
+        shell.enter(screen);
         FXMLLoader loader = loader(screen.fxml());
-        shell.showPage(screen, load(loader));
+        shell.setPage(load(loader));
         stage.setTitle("i-Wish | " + screen.title());
         return loader;
     }

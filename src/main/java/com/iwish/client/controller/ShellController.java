@@ -67,9 +67,8 @@ public class ShellController {
         setBadge(Screen.C14_ALERTS, Session.unread());
     }
 
-    /** Called by Navigator: puts the screen in the page area and marks its sidebar item. */
-    public void showPage(Screen screen, Parent page) {
-        pageHost.getChildren().setAll(page);
+    /** Called by Navigator before the screen loads: title, subtitle and the lit sidebar item. */
+    public void enter(Screen screen) {
         pageTitle.setText(screen.title());
         setSubtitle(screen == Screen.C03_HOME ? "What your friends are wishing for" : "");
         Screen item = sidebarItemFor(screen);
@@ -82,6 +81,11 @@ public class ShellController {
         if (screen != Screen.C06_FINDPEOPLE) {
             search.clear();
         }
+    }
+
+    /** Called by Navigator after the screen loaded: puts it in the page area. */
+    public void setPage(Parent page) {
+        pageHost.getChildren().setAll(page);
     }
 
     /** The grey line under the page title. Empty hides it. */
