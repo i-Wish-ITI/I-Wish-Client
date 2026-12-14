@@ -43,15 +43,15 @@ public class SignInController extends AuthForm {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("email", mail);
         data.put("password", password.getText());
-        send(Protocol.LOGIN, data, this::onReply);
+        send(Protocol.LOGIN, data, reply -> onReply(reply, mail));
     }
 
-    private void onReply(Message reply) {
+    private void onReply(Message reply, String mail) {
         if (reply.isOk()) {
             JsonObject d = reply.getData();
             // unread comes with the notifications part of the server, 0 until then
             int unread = d.has("unread") ? d.get("unread").getAsInt() : 0;
-            Session.start(d.get("user_id").getAsInt(), d.get("full_name").getAsString(),
+            Session.start(d.get("user_id").getAsInt(), d.get("full_name").getAsString(), mail,
                     d.get("avatar").getAsString(), unread);
             Navigator.show(Screen.C03_HOME);
             return;
