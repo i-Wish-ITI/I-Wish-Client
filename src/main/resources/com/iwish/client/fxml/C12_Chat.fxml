@@ -1,5 +1,105 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<!-- C12 Chat: friends on the left, the open chat on the right (Figma frame C12 Chat) -->
+<HBox styleClass="iw, page-bg" spacing="24.0" alignment="TOP_LEFT" minHeight="0.0" prefWidth="856.0" prefHeight="615.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ChatController">
+    <padding>
+        <Insets top="14.0" right="36.0" bottom="32.0" left="36.0"/>
+    </padding>
+
+    <!-- Friends list -->
+    <VBox styleClass="card" minWidth="290.0" prefWidth="290.0" maxWidth="290.0" minHeight="0.0" maxHeight="1.7976931348623157E308">
+        <padding>
+            <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+        </padding>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" minHeight="0.0" VBox.vgrow="ALWAYS">
+            <content>
+                <VBox spacing="2.0">
+                    <Label text="FRIENDS" styleClass="section-label"/>
+                    <VBox fx:id="threadList" spacing="4.0"/>
+                    <VBox fx:id="noFriends" spacing="10.0" alignment="CENTER" visible="false" managed="false">
+                        <padding>
+                            <Insets top="24.0" right="12.0" bottom="12.0" left="12.0"/>
+                        </padding>
+                        <Label fx:id="noFriendsTitle" text="No friends to chat with yet" styleClass="h3" wrapText="true" minHeight="-Infinity"/>
+                        <Label fx:id="noFriendsText" text="When a friend accepts your request, you can chat here." styleClass="muted, small" wrapText="true" minHeight="-Infinity"/>
+                        <Button fx:id="findFriendsButton" text="Find friends" styleClass="btn-primary" minWidth="-Infinity" onAction="#findFriends"/>
+                    </VBox>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </VBox>
+
+    <!-- The open chat -->
+    <StackPane styleClass="chat-pane" minWidth="0.0" minHeight="0.0" maxHeight="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+        <VBox fx:id="pickFriend" alignment="CENTER" spacing="12.0">
+            <StackPane styleClass="tile, tile-48, tile-lilac">
+                <StackPane styleClass="i22" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" scaleX="0.9167" scaleY="0.9167" styleClass="ico, lilac-ico"/>
+                    </Group>
+                </StackPane>
+            </StackPane>
+            <Label text="Pick a friend to chat with" styleClass="h3"/>
+            <Label text="Your chats are saved on the server, so they are here on any PC." styleClass="muted, small" wrapText="true" minHeight="-Infinity"/>
+        </VBox>
+
+        <VBox fx:id="chatBox" minHeight="0.0" visible="false" managed="false">
+            <HBox styleClass="chat-header">
+                <StackPane fx:id="friendAvatar" minWidth="46.0" prefWidth="46.0" maxWidth="46.0" minHeight="46.0" prefHeight="46.0" maxHeight="46.0">
+                    <Circle radius="23.0" fill="#7B61FF"/>
+                    <Label styleClass="avatar-initial" text="?" style="-fx-font-size: 19px;"/>
+                </StackPane>
+                <VBox spacing="3.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                    <Label fx:id="friendName" text="Name" styleClass="h2" minWidth="0.0"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8.0">
+                        <Region fx:id="onlineDot" styleClass="status-dot, dot-ok"/>
+                        <Label fx:id="onlineText" text="Online" styleClass="muted, small, bold"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+            <ScrollPane fx:id="messagesScroll" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" minHeight="0.0" VBox.vgrow="ALWAYS">
+                <content>
+                    <VBox fx:id="messages" spacing="12.0">
+                        <padding>
+                            <Insets top="14.0" right="22.0" bottom="20.0" left="22.0"/>
+                        </padding>
+                    </VBox>
+                </content>
+            </ScrollPane>
+            <Label fx:id="sendError" styleClass="error-text" wrapText="true" minHeight="-Infinity" visible="false" managed="false">
+                <padding>
+                    <Insets top="0.0" right="18.0" bottom="6.0" left="18.0"/>
+                </padding>
+            </Label>
+            <HBox styleClass="composer">
+                <TextField fx:id="input" promptText="Message..." HBox.hgrow="ALWAYS" onAction="#send"/>
+                <Button fx:id="sendButton" styleClass="btn-icon, btn-primary" onAction="#send" accessibleText="Send">
+                    <graphic>
+                        <StackPane styleClass="i18" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M10 14l11 -11 M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="Send"/>
+                    </tooltip>
+                </Button>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>
