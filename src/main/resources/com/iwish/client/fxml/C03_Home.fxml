@@ -15,7 +15,7 @@
 <?import javafx.scene.text.Text?>
 <?import javafx.scene.text.TextFlow?>
 
-<ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" prefWidth="856.0" prefHeight="610.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.HomeController">
+<ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" prefWidth="856.0" prefHeight="615.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.HomeController">
     <content>
         <VBox styleClass="content" spacing="28.0">
             <HBox fx:id="hero" styleClass="hero-banner" minHeight="260.0">

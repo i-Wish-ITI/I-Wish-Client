@@ -41,7 +41,8 @@ public final class Navigator {
     /**
      * Shows a screen and returns its FXMLLoader so the caller can reach the controller.
      * C01 and C02 fill the window. Every other screen goes inside the C03 shell (sidebar + top bar),
-     * so its FXML is only the page: about 856 x 610 at the smallest window size.
+     * so its FXML is only the page. Build it at 856 x 615 (the default 1100 x 700 window)
+     * and check it still fits 716 x 527 (the smallest window). The empty screens are already that size.
      */
     public static FXMLLoader show(Screen screen) {
         if (!screen.inShell()) {
