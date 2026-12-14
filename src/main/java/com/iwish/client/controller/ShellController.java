@@ -43,8 +43,9 @@ public class ShellController {
     @FXML private TextField search;
     @FXML private StackPane pageHost;
 
-    // What was typed in the top bar search, for the Find people screen (C06)
-    private static String searchText = "";
+    // What was typed in the top bar search, for the Find people screen (C06).
+    // Not static: a new shell is made for every sign in, so it never reaches the next user.
+    private String searchText = "";
 
     private final Map<HBox, Screen> navScreens = new LinkedHashMap<>();
 
@@ -105,7 +106,8 @@ public class ShellController {
         badge.setVisible(count > 0);
     }
 
-    public static String searchText() {
+    /** For C06: Navigator.shell().searchText() */
+    public String searchText() {
         return searchText;
     }
 
@@ -154,7 +156,6 @@ public class ShellController {
         // The line is written before we move on, so the server reads it before any next LOGIN.
         ServerConnection.get().request(Protocol.LOGOUT, null);
         Session.clear();
-        searchText = "";
         Navigator.show(Screen.C01_SIGNIN);
     }
 }
