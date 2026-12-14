@@ -1,5 +1,84 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.geometry.Rectangle2D?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
+<?import javafx.scene.text.Text?>
+<?import javafx.scene.text.TextFlow?>
 
-<AnchorPane prefHeight="700.0" prefWidth="1100.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" prefWidth="856.0" prefHeight="615.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.HomeController">
+    <content>
+        <VBox styleClass="content" spacing="28.0">
+            <HBox fx:id="hero" styleClass="hero-banner" minHeight="260.0">
+                <VBox alignment="CENTER_LEFT" spacing="14.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                    <padding>
+                        <Insets top="34.0" right="20.0" bottom="34.0" left="38.0"/>
+                    </padding>
+                    <TextFlow lineSpacing="2.0">
+                        <Text fx:id="heroHi" text="Hi there! " styleClass="headline"/>
+                        <Text text="Make a wish" styleClass="headline-gold"/>
+                        <Text text=" or chip in on a friend's." styleClass="headline"/>
+                    </TextFlow>
+                    <Label text="Add something you'd love to get, or find your friends and see what they are wishing for." styleClass="on-dark-muted" wrapText="true" minHeight="-Infinity"/>
+                    <HBox alignment="CENTER_LEFT" spacing="10.0">
+                        <VBox.margin>
+                            <Insets top="6.0" right="0.0" bottom="0.0" left="0.0"/>
+                        </VBox.margin>
+                        <Button fx:id="addWishButton" text="Add my wish" styleClass="btn-primary" minWidth="-Infinity" onAction="#addWish">
+                            <graphic>
+                                <StackPane styleClass="i18" mouseTransparent="true">
+                                    <Group>
+                                        <SVGPath content="M12 5l0 14 M5 12l14 0" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                        <Button text="Find friends" styleClass="btn-on-dark" minWidth="-Infinity" onAction="#findPeople">
+                            <graphic>
+                                <StackPane styleClass="i18" mouseTransparent="true">
+                                    <Group>
+                                        <SVGPath content="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M16 19h6 M19 16v6 M6 21v-2a4 4 0 0 1 4 -4h4" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                    </Group>
+                                </StackPane>
+                            </graphic>
+                        </Button>
+                    </HBox>
+                </VBox>
+                <StackPane fx:id="heroArt" minWidth="300.0" prefWidth="300.0" maxWidth="300.0">
+                    <ImageView fitWidth="300.0" fitHeight="260.0" pickOnBounds="true">
+                        <image>
+                            <Image url="@../images/hero.jpg"/>
+                        </image>
+                        <viewport>
+                            <Rectangle2D minX="0.0" minY="221.0" width="928.0" height="804.0"/>
+                        </viewport>
+                    </ImageView>
+                </StackPane>
+            </HBox>
+            <VBox spacing="16.0">
+                <Label text="Friends' wishes" styleClass="h2"/>
+                <VBox fx:id="feedEmpty" styleClass="card, empty-card" maxWidth="1.7976931348623157E308">
+                    <StackPane styleClass="tile, tile-48, tile-coral">
+                        <StackPane styleClass="i22" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M12 8l0 13 M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7 M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" scaleX="0.9167" scaleY="0.9167" styleClass="ico, coral-ico"/>
+                            </Group>
+                        </StackPane>
+                    </StackPane>
+                    <Label text="No wishes to show yet" styleClass="h2"/>
+                    <Label text="When your friends add wishes, the open ones show up here." styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+                    <Button text="Find friends" styleClass="btn-primary" minWidth="-Infinity" onAction="#findPeople"/>
+                </VBox>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>

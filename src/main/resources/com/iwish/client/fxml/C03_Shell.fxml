@@ -1,0 +1,167 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.geometry.Rectangle2D?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<StackPane styleClass="iw" prefWidth="1100.0" prefHeight="700.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ShellController">
+    <BorderPane>
+        <left>
+            <VBox styleClass="sidebar" minWidth="244.0" prefWidth="244.0" maxWidth="244.0">
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <padding>
+                        <Insets top="0.0" right="6.0" bottom="26.0" left="6.0"/>
+                    </padding>
+                    <StackPane minWidth="42.0" prefWidth="42.0" maxWidth="42.0" minHeight="42.0" prefHeight="42.0" maxHeight="42.0">
+                        <ImageView fitWidth="42.0" fitHeight="42.0" pickOnBounds="true">
+                            <image>
+                                <Image url="@../images/logo-128.png"/>
+                            </image>
+                            <viewport>
+                                <Rectangle2D minX="0.0" minY="0.0" width="128.0" height="128.0"/>
+                            </viewport>
+                        </ImageView>
+                    </StackPane>
+                    <HBox>
+                        <Label text="i-" styleClass="wordmark-accent"/>
+                        <Label text="Wish" styleClass="wordmark"/>
+                    </HBox>
+                </HBox>
+                <VBox spacing="4.0">
+                    <HBox fx:id="navHome" styleClass="nav-item, active" focusTraversable="true" accessibleText="Home" onMouseClicked="#navClicked" onKeyPressed="#navKey">
+                        <StackPane styleClass="i20" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M5 12l-2 0l9 -9l9 9l-2 0 M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7 M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" scaleX="0.8333" scaleY="0.8333" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                        <Label text="Home"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <HBox fx:id="navMyWishes" styleClass="nav-item" focusTraversable="true" accessibleText="My wishes" onMouseClicked="#navClicked" onKeyPressed="#navKey">
+                        <StackPane styleClass="i20" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M12 8l0 13 M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7 M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" scaleX="0.8333" scaleY="0.8333" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                        <Label text="My wishes"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                    </HBox>
+                    <HBox fx:id="navFriends" styleClass="nav-item" focusTraversable="true" accessibleText="Friends" onMouseClicked="#navClicked" onKeyPressed="#navKey">
+                        <StackPane styleClass="i20" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M5 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85" scaleX="0.8333" scaleY="0.8333" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                        <Label text="Friends"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane fx:id="friendsBadge" styleClass="badge" visible="false" maxWidth="-Infinity" maxHeight="-Infinity">
+                            <Label fx:id="friendsBadgeText" text="1" styleClass="badge-text"/>
+                        </StackPane>
+                    </HBox>
+                    <HBox fx:id="navChats" styleClass="nav-item" focusTraversable="true" accessibleText="Chats" onMouseClicked="#navClicked" onKeyPressed="#navKey">
+                        <StackPane styleClass="i20" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z" scaleX="0.8333" scaleY="0.8333" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                        <Label text="Chats"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane fx:id="chatsBadge" styleClass="badge" visible="false" maxWidth="-Infinity" maxHeight="-Infinity">
+                            <Label fx:id="chatsBadgeText" text="1" styleClass="badge-text"/>
+                        </StackPane>
+                    </HBox>
+                    <HBox fx:id="navAlerts" styleClass="nav-item" focusTraversable="true" accessibleText="Alerts" onMouseClicked="#navClicked" onKeyPressed="#navKey">
+                        <StackPane styleClass="i20" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M10 5a2 2 0 1 1 4 0a7 7 0 0 1 4 6v3a4 4 0 0 0 2 3h-16a4 4 0 0 0 2 -3v-3a7 7 0 0 1 4 -6 M9 17v1a3 3 0 0 0 6 0v-1" scaleX="0.8333" scaleY="0.8333" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                        <Label text="Alerts"/>
+                        <Region HBox.hgrow="ALWAYS"/>
+                        <StackPane fx:id="alertsBadge" styleClass="badge" visible="false" maxWidth="-Infinity" maxHeight="-Infinity">
+                            <Label fx:id="alertsBadgeText" text="1" styleClass="badge-text"/>
+                        </StackPane>
+                    </HBox>
+                </VBox>
+                <Region VBox.vgrow="ALWAYS"/>
+                <VBox>
+                    <Region styleClass="side-sep"/>
+                </VBox>
+                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                    <padding>
+                        <Insets top="14.0" right="4.0" bottom="0.0" left="4.0"/>
+                    </padding>
+                    <StackPane minWidth="41.0" prefWidth="41.0" maxWidth="41.0" minHeight="41.0" prefHeight="41.0" maxHeight="41.0">
+                        <Circle radius="20.5" styleClass="ring-gold"/>
+                        <StackPane fx:id="meAvatar" minWidth="36.0" prefWidth="36.0" maxWidth="36.0" minHeight="36.0" prefHeight="36.0" maxHeight="36.0">
+                            <Circle radius="18.0" fill="#FF6B57"/>
+                            <Label styleClass="avatar-initial" text="?" style="-fx-font-size: 15px;"/>
+                        </StackPane>
+                    </StackPane>
+                    <VBox spacing="1.0" minWidth="0.0" HBox.hgrow="ALWAYS" style="-fx-cursor: hand;" accessibleText="Profile" onMouseClicked="#openProfile">
+                        <Label fx:id="meName" text="Name" styleClass="on-dark, bold"/>
+                        <Label fx:id="meEmail" text="email" styleClass="on-dark-muted, tiny"/>
+                    </VBox>
+                    <Button styleClass="btn-icon, btn-on-dark, btn-sm" onAction="#signOut" accessibleText="Sign out">
+                        <graphic>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2 M9 12h12l-3 -3 M18 15l3 -3" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                        <tooltip>
+                            <Tooltip text="Sign out"/>
+                        </tooltip>
+                    </Button>
+                </HBox>
+            </VBox>
+        </left>
+        <center>
+            <VBox styleClass="page-bg" minHeight="0.0">
+                <HBox styleClass="topbar">
+                    <VBox spacing="2.0" minWidth="-Infinity" HBox.hgrow="ALWAYS">
+                        <Label fx:id="pageTitle" text="Home" styleClass="h1"/>
+                        <Label fx:id="pageSubtitle" text="What your friends are wishing for" styleClass="muted"/>
+                    </VBox>
+                    <StackPane HBox.hgrow="SOMETIMES">
+                        <TextField fx:id="search" promptText="Search people" styleClass="search-field" prefWidth="280.0" minWidth="180.0" onAction="#search"/>
+                        <HBox alignment="CENTER_LEFT" mouseTransparent="true" pickOnBounds="false">
+                            <padding>
+                                <Insets top="0.0" right="0.0" bottom="0.0" left="14.0"/>
+                            </padding>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6" scaleX="0.75" scaleY="0.75" styleClass="ico, muted-ico"/>
+                                </Group>
+                            </StackPane>
+                        </HBox>
+                    </StackPane>
+                    <Button text="Add a wish" styleClass="btn-primary" minWidth="-Infinity" onAction="#addWish">
+                        <graphic>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M12 5l0 14 M5 12l14 0" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                    </Button>
+                </HBox>
+                <StackPane fx:id="pageHost" minHeight="0.0" VBox.vgrow="ALWAYS"/>
+            </VBox>
+        </center>
+    </BorderPane>
+</StackPane>
