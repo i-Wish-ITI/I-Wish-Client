@@ -50,6 +50,7 @@ public final class Protocol {
     public static final String CHANGE_PASSWORD = "CHANGE_PASSWORD";
     public static final String GET_HOME_SUMMARY = "GET_HOME_SUMMARY";
     // chats (Mazen)
+    public static final String GET_CHATS = "GET_CHATS";
     public static final String GET_CHAT_HISTORY = "GET_CHAT_HISTORY";
     public static final String SEND_CHAT = "SEND_CHAT";
     public static final String JOIN_GIFT_CHAT = "JOIN_GIFT_CHAT";
@@ -84,7 +85,8 @@ public final class Protocol {
     public static final String BAD_CREDENTIALS = "BAD_CREDENTIALS";
     public static final String ALREADY_ONLINE = "ALREADY_ONLINE";
     public static final String WRONG_PASSWORD = "WRONG_PASSWORD";
-    // gift chat (Mazen)
+    // chats (Mazen)
+    public static final String NOT_FRIENDS = "NOT_FRIENDS";
     public static final String NOT_MEMBER = "NOT_MEMBER";
 
     // TODO Ahmed: friends, catalog and wishes errors (NOT_FRIENDS is used by the chats too)
