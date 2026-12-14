@@ -17,6 +17,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.function.Consumer;
 import javafx.application.Platform;
 import javafx.beans.binding.Bindings;
 import javafx.fxml.FXML;
@@ -80,6 +81,11 @@ public class ChatController {
     }
 
     private final List<Chat> chats = new ArrayList<>();
+    // False until GET_CHATS answers: live messages wait in early until then
+    private boolean listLoaded;
+    private final List<JsonObject> early = new ArrayList<>();
+    // The same object is given to the shell, so a reply can tell if this page is still on screen
+    private final Consumer<JsonObject> pushHandler = this::onChatMessage;
     private Chat selected;
     private boolean loadingHistory;
     private boolean sending;
@@ -103,7 +109,7 @@ public class ChatController {
         // The shell gives this page every CHAT_MESSAGE while it is on screen
         ShellController shell = Navigator.shell();
         if (shell != null) {
-            shell.setChatPage(this::onChatMessage);
+            shell.setChatPage(pushHandler);
         }
 
         input.setTextFormatter(new TextFormatter<String>(change ->
@@ -114,25 +120,17 @@ public class ChatController {
         messages.heightProperty().addListener((o, a, b) -> messagesScroll.setVvalue(1.0));
 
         ServerConnection.get().send(Protocol.GET_CHATS, null, reply -> {
+            if (!onScreen()) {
+                return;
+            }
             if (!reply.isOk()) {
                 showNoFriends("Can't load your chats", "Check the connection and open Chats again.", false);
                 return;
             }
-            for (JsonElement e : reply.getData().getAsJsonArray("chats")) {
-                chats.add(chatFrom(e.getAsJsonObject()));
-            }
-            if (chats.isEmpty()) {
-                showNoFriends("No friends to chat with yet", "When a friend accepts your request, you can chat here.", true);
-                return;
-            }
-            Chat first = null;
-            for (Chat c : chats) {
-                if (wanted != null && c.friendId == wanted) {
-                    first = c;
-                }
-            }
+            fillList(reply);
+            Chat first = find(wanted);
             // With no friend asked for, open the newest chat (the list is newest first)
-            if (first == null && wanted == null && chats.get(0).lastTime != null) {
+            if (first == null && wanted == null && !chats.isEmpty() && chats.get(0).lastTime != null) {
                 first = chats.get(0);
             }
             if (first != null) {
@@ -140,7 +138,38 @@ public class ChatController {
             } else {
                 renderList();
             }
+            listLoaded = true;
+            for (JsonObject m : early) {
+                onChatMessage(m);
+            }
+            early.clear();
         });
+    }
+
+    /** True while this page is the one on screen. Replies for a page that was left do nothing. */
+    private boolean onScreen() {
+        ShellController shell = Navigator.shell();
+        return shell != null && shell.isChatPage(pushHandler);
+    }
+
+    private void fillList(Message reply) {
+        chats.clear();
+        for (JsonElement e : reply.getData().getAsJsonArray("chats")) {
+            chats.add(chatFrom(e.getAsJsonObject()));
+        }
+        show(noFriends, false);
+        if (chats.isEmpty()) {
+            showNoFriends("No friends to chat with yet", "When a friend accepts your request, you can chat here.", true);
+        }
+    }
+
+    private Chat find(Integer friendId) {
+        for (Chat c : chats) {
+            if (friendId != null && c.friendId == friendId) {
+                return c;
+            }
+        }
+        return null;
     }
 
     private static Chat chatFrom(JsonObject o) {
@@ -270,7 +299,7 @@ public class ChatController {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("friend_id", c.friendId);
         ServerConnection.get().send(Protocol.GET_CHAT_HISTORY, data, reply -> {
-            if (selected != c) {
+            if (!onScreen() || selected != c) {
                 return; // another friend was picked while this was on its way
             }
             loadingHistory = false;
@@ -408,6 +437,9 @@ public class ChatController {
         data.put("text", text);
         ServerConnection.get().send(Protocol.SEND_CHAT, data, reply -> {
             sending = false;
+            if (!onScreen()) {
+                return; // it was saved or not; the list shows it next time Chats opens
+            }
             if (!reply.isOk()) {
                 if (selected == to) {
                     showSendError(reply); // the text stays in the box so it can be sent again
@@ -441,21 +473,21 @@ public class ChatController {
     // ---------- live messages, from the shell ----------
 
     private void onChatMessage(JsonObject m) {
-        int from = m.get("from").getAsInt();
-        Chat chat = null;
-        for (Chat c : chats) {
-            if (c.friendId == from) {
-                chat = c;
-            }
+        if (!listLoaded) {
+            early.add(m); // the list is not here yet
+            return;
         }
+        int from = m.get("from").getAsInt();
+        Chat chat = find(from);
         if (chat == null) {
-            // A friend made after this page loaded
-            chat = new Chat();
-            chat.friendId = from;
-            chat.name = m.has("from_name") ? m.get("from_name").getAsString() : "Friend";
-            chat.online = true;
-            chats.add(chat);
-            show(noFriends, false);
+            // A friend made after this page loaded: count it and load the list again,
+            // so the new row has the real avatar and online state
+            ShellController shell = Navigator.shell();
+            if (shell != null) {
+                shell.addUnreadChat(from);
+            }
+            reloadList();
+            return;
         }
         chat.lastFrom = from;
         chat.lastText = m.get("text").getAsString();
@@ -475,6 +507,22 @@ public class ChatController {
             }
         }
         renderList();
+    }
+
+    private void reloadList() {
+        Integer keep = selected == null ? null : selected.friendId;
+        ServerConnection.get().send(Protocol.GET_CHATS, null, reply -> {
+            if (!onScreen() || !reply.isOk()) {
+                return;
+            }
+            fillList(reply);
+            // The open chat stays open: point selected at its new row
+            Chat open = find(keep);
+            if (open != null) {
+                selected = open;
+            }
+            renderList();
+        });
     }
 
     private void moveToTop(Chat c) {

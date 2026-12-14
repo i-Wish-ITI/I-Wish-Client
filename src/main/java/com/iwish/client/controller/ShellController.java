@@ -105,6 +105,11 @@ public class ShellController {
         chatPage = page;
     }
 
+    /** True when this is the C12 page on screen now. */
+    public boolean isChatPage(Consumer<JsonObject> page) {
+        return page != null && chatPage == page;
+    }
+
     public int unreadChat(int friendId) {
         return unreadChats.getOrDefault(friendId, 0);
     }
