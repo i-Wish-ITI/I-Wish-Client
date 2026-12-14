@@ -46,6 +46,9 @@ public final class Navigator {
      */
     public static FXMLLoader show(Screen screen) {
         if (!screen.inShell()) {
+            if (shell != null) {
+                shell.dispose();
+            }
             shell = null; // the next sign in builds a new shell for the new user
             FXMLLoader loader = loader(screen.fxml());
             setScene(load(loader));

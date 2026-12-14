@@ -1,13 +1,17 @@
 package com.iwish.client.controller;
 
+import com.google.gson.JsonObject;
 import com.iwish.client.model.Session;
+import com.iwish.client.net.Message;
 import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Avatars;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.function.Consumer;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.Parent;
@@ -53,6 +57,14 @@ public class ShellController {
 
     private final Map<HBox, Screen> navScreens = new LinkedHashMap<>();
 
+    // Chat messages that came while their chat was not on screen, per friend id. Only this
+    // session's live messages: the server keeps no read state for chats.
+    private final Map<Integer, Integer> unreadChats = new HashMap<>();
+    // The C12 page while it is on screen; it gets every CHAT_MESSAGE
+    private Consumer<JsonObject> chatPage;
+    // One listener for the whole sign in, removed in dispose() when the shell is dropped
+    private final Consumer<Message> chatListener = this::onPush;
+
     @FXML
     private void initialize() {
         navScreens.put(navHome, Screen.C03_HOME);
@@ -63,18 +75,58 @@ public class ShellController {
 
         refreshMe();
 
-        // Friend requests and unread chats come with their own screens, hidden until then
+        ServerConnection.get().addPushListener(chatListener);
+
+        // Friend requests come with their screen; chats count live messages (addUnreadChat)
         setBadge(Screen.C04_FRIENDS, 0);
         setBadge(Screen.C12_CHAT, 0);
         setBadge(Screen.C14_ALERTS, Session.unread());
     }
 
+    /** Called by Navigator when the shell is dropped (sign out, kick, lost connection). */
+    public void dispose() {
+        ServerConnection.get().removePushListener(chatListener);
+        chatPage = null;
+    }
+
+    private void onPush(Message m) {
+        if (!Protocol.CHAT_MESSAGE.equals(m.getType()) || m.getData() == null) {
+            return;
+        }
+        if (chatPage != null) {
+            chatPage.accept(m.getData()); // C12 shows it or counts it itself
+        } else {
+            addUnreadChat(m.getData().get("from").getAsInt());
+        }
+    }
+
+    /** For C12: it gets every CHAT_MESSAGE while it is the page on screen. */
+    public void setChatPage(Consumer<JsonObject> page) {
+        chatPage = page;
+    }
+
+    public int unreadChat(int friendId) {
+        return unreadChats.getOrDefault(friendId, 0);
+    }
+
+    public void addUnreadChat(int friendId) {
+        unreadChats.merge(friendId, 1, Integer::sum);
+        setBadge(Screen.C12_CHAT, unreadChats.values().stream().mapToInt(Integer::intValue).sum());
+    }
+
+    public void clearUnreadChat(int friendId) {
+        unreadChats.remove(friendId);
+        setBadge(Screen.C12_CHAT, unreadChats.values().stream().mapToInt(Integer::intValue).sum());
+    }
+
     /** Called by Navigator before the screen loads: title, subtitle and the lit sidebar item. */
     public void enter(Screen screen) {
+        chatPage = null; // the next page sets it again if it is C12
         pageTitle.setText(screen.title());
         setSubtitle(switch (screen) {
             case C03_HOME -> "What your friends are wishing for";
             case C16_PROFILE -> "Your account and this app's settings";
+            case C12_CHAT -> "Plan surprises in secret, or just say hi";
             default -> "";
         });
         // Profile has no search and no Add a wish in the design
