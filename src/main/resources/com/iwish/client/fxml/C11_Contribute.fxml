@@ -1,5 +1,113 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<StackPane fx:id="overlay" styleClass="page-bg" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ContributeController">
+
+    <fx:define>
+        <ToggleGroup fx:id="amountGroup" />
+    </fx:define>
+
+    <children>
+        <Region fx:id="scrim" styleClass="scrim" />
+
+        <StackPane maxHeight="-Infinity" maxWidth="680.0" prefHeight="461.0" prefWidth="680.0" styleClass="dialog">
+
+            <children>
+                <VBox maxHeight="-Infinity" maxWidth="680.0" prefHeight="461.0" prefWidth="680.0">
+
+                    <children>
+                        <HBox prefHeight="384.0" spacing="24.0" style="-fx-padding: 24.0;">
+
+                            <children>
+                                <StackPane minHeight="220.0" minWidth="220.0" prefHeight="220.0" prefWidth="220.0" style="-fx-background-color: #E1DCF0; -fx-background-radius: 16.0;">
+                                    <children>
+                                        <ImageView fx:id="itemImage" fitHeight="196.0" fitWidth="196.0" preserveRatio="true" />
+                                        <Label fx:id="categoryChip" style="-fx-translate-x: 12.0; -fx-translate-y: 12.0;" styleClass="chip, chip-white" text="Tech" StackPane.alignment="TOP_LEFT" />
+                                    </children>
+                                </StackPane>
+
+                                <VBox prefWidth="390.0" spacing="10.0">
+                                    <children>
+                                        <Label fx:id="heading" styleClass="display" text="Chip in for Sara" />
+                                        <Label fx:id="subtitle" styleClass="muted" text="Wireless headphones · EGP 1,200" />
+
+                                        <HBox fx:id="noteBox" alignment="CENTER_LEFT" spacing="8.0" styleClass="quote-tile">
+                                            <children>
+                                                <SVGPath content="M4 5h16v10H8l-4 4z" styleClass="ico, i16" />
+                                                <Label fx:id="note" styleClass="small" text="Sara: &quot;The black one, please.&quot;" wrapText="true" />
+                                            </children>
+                                        </HBox>
+
+                                        <StackPane fx:id="track" minHeight="8.0" prefHeight="8.0" styleClass="track">
+                                            <children>
+                                                <HBox alignment="CENTER_LEFT">
+                                                    <children>
+                                                        <Region fx:id="barCollected" minHeight="8.0" prefHeight="8.0" style="-fx-background-color: #2BB89A; -fx-background-radius: 4.0 0 0 4.0;" />
+                                                        <Region fx:id="barWithYou" minHeight="8.0" prefHeight="8.0" style="-fx-background-color: #FFC145;" />
+                                                    </children>
+                                                </HBox>
+                                            </children>
+                                        </StackPane>
+
+                                        <HBox alignment="CENTER_LEFT">
+                                            <children>
+                                                <Label fx:id="progressText" styleClass="small, muted" text="EGP 720 collected · EGP 480 to go" />
+                                                <Region HBox.hgrow="ALWAYS" />
+                                                <Label fx:id="withYouText" styleClass="small, bold, text-gold" text="68% with you" />
+                                            </children>
+                                        </HBox>
+
+                                        <Label styleClass="field-label" text="Your gift" />
+
+                                        <HBox spacing="8.0">
+                                            <children>
+                                                <ToggleButton fx:id="chip100" prefHeight="39.0" prefWidth="63.0" styleClass="amount-chip" text="100">
+                                       <toggleGroup>
+                                          <ToggleGroup fx:id="amountGroup" />
+                                       </toggleGroup></ToggleButton>
+                                                <ToggleButton fx:id="chip200" prefHeight="39.0" prefWidth="64.0" styleClass="amount-chip" text="200" toggleGroup="$amountGroup" />
+                                                <ToggleButton fx:id="chipAll" prefHeight="39.0" prefWidth="96.0" styleClass="amount-chip" text="All 480" toggleGroup="$amountGroup" />
+                                            </children>
+                                        </HBox>
+
+                                        <TextField fx:id="amount" onAction="#onChipIn" promptText="EGP 0" text="EGP 100" />
+
+                                        <Label fx:id="helper" styleClass="tiny, muted" text="Min EGP 60 · max EGP 480. It's a pledge, so no real payment is made. The other contributors get a progress notice." wrapText="true" />
+                                        <Label fx:id="error" managed="false" styleClass="error-text" visible="false" wrapText="true" />
+                                    </children>
+                                </VBox>
+                            </children>
+                        </HBox>
+
+                        <HBox alignment="CENTER_LEFT" prefHeight="76.0" spacing="10.0" styleClass="dialog-footer">
+                            <children>
+                                <SVGPath content="M6 10V7a6 6 0 1 1 12 0v3 M4 10h16v10H4z" style="-fx-stroke: #8A5A00;" styleClass="ico, i16" />
+                                <Label fx:id="footerNote" style="-fx-text-fill: #8A5A00;" styleClass="small" text="Hidden from Sara until it's funded" />
+                                <Region HBox.hgrow="ALWAYS" />
+                                <Button fx:id="cancelButton" minWidth="90.0" onAction="#onCancel" styleClass="btn-ghost" text="Cancel" />
+                                <Button fx:id="chipInButton" onAction="#onChipIn" styleClass="btn-primary" text="Chip in EGP 100">
+                                    <graphic>
+                                        <SVGPath content="M3 9h18v11H3z M1 5h22v4H1z M12 5v15" styleClass="ico, i16" />
+                                    </graphic>
+                                </Button>
+                            </children>
+                        </HBox>
+                    </children>
+                </VBox>
+
+                <Button fx:id="closeButton" onAction="#onCancel" style="-fx-translate-x: -16.0; -fx-translate-y: 16.0;" styleClass="btn-ghost, btn-icon, btn-sm" text="✕" StackPane.alignment="TOP_RIGHT" />
+            </children>
+        </StackPane>
+    </children>
+</StackPane>
