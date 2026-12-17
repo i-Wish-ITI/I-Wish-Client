@@ -16,20 +16,36 @@ public final class Settings {
     }
 
     public static String host() {
-        return PREFS.get("host", "127.0.0.1");
+        String host = PREFS.get("host", "");
+        return host.isBlank() ? "127.0.0.1" : host;
     }
 
+    /** An empty host is ignored, the last good one stays. */
     public static void setHost(String host) {
-        PREFS.put("host", host.strip());
+        if (!host.isBlank()) {
+            PREFS.put("host", host.strip());
+        }
     }
 
-    /** As typed, so a half typed port is kept too. Parse it when connecting. */
     public static String port() {
-        return PREFS.get("port", String.valueOf(Protocol.PORT));
+        String port = PREFS.get("port", "");
+        return validPort(port) ? port : String.valueOf(Protocol.PORT);
     }
 
+    /** Anything that isn't a port number is ignored, the last good one stays. */
     public static void setPort(String port) {
-        PREFS.put("port", port.strip());
+        if (validPort(port.strip())) {
+            PREFS.put("port", port.strip());
+        }
+    }
+
+    private static boolean validPort(String port) {
+        try {
+            int p = Integer.parseInt(port);
+            return p >= 1 && p <= 65535;
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     /** For C14 Alerts: play a sound when a new notification arrives. */

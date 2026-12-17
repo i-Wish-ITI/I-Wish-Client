@@ -46,10 +46,7 @@ public abstract class AuthForm {
     public void initialize() {
         current = this;
         // Saved on this PC, the same address is on C01, C02 and C16
-        host.setText(Settings.host());
-        port.setText(Settings.port());
-        host.textProperty().addListener((o, a, b) -> Settings.setHost(b));
-        port.textProperty().addListener((o, a, b) -> Settings.setPort(b));
+        keepAddress(host, port);
 
         passwordShown.textProperty().bindBidirectional(password.textProperty());
         showPassword.selectedProperty().addListener((o, a, b) -> {
@@ -71,6 +68,30 @@ public abstract class AuthForm {
 
     // ---------- the server box ----------
 
+    /** Shows the saved server address and saves it again when the user leaves the box. */
+    static void keepAddress(TextField host, TextField port) {
+        host.setText(Settings.host());
+        port.setText(Settings.port());
+        host.focusedProperty().addListener((o, a, focused) -> {
+            if (!focused && !windowLeft(host)) {
+                Settings.setHost(host.getText());
+                host.setText(Settings.host());
+            }
+        });
+        port.focusedProperty().addListener((o, a, focused) -> {
+            if (!focused && !windowLeft(port)) {
+                Settings.setPort(port.getText());
+                port.setText(Settings.port());
+            }
+        });
+    }
+
+    // Closing the app or switching to another one also takes the focus away, but the user isn't done typing
+    private static boolean windowLeft(TextField field) {
+        return field.getScene() != null && field.getScene().getWindow() != null
+                && !field.getScene().getWindow().isFocused();
+    }
+
     @FXML
     protected void testServer() {
         connect(() -> showStatus(true), () -> showStatus(false));
@@ -91,7 +112,11 @@ public abstract class AuthForm {
                 return null;
             }
         };
-        task.setOnSucceeded(e -> onConnected.run());
+        task.setOnSucceeded(e -> {
+            Settings.setHost(h); // pressing Enter doesn't leave the box
+            Settings.setPort(String.valueOf(p));
+            onConnected.run();
+        });
         task.setOnFailed(e -> {
             showStatus(false);
             onFailed.run();
