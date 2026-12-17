@@ -74,21 +74,18 @@ public class ProfileController {
         videos.setSelected(Settings.playVideosRightAway());
         sound.selectedProperty().addListener((o, a, b) -> Settings.setSoundOnAlerts(b));
         videos.selectedProperty().addListener((o, a, b) -> Settings.setPlayVideosRightAway(b));
-        host.setText(Settings.host());
-        port.setText(Settings.port());
-        host.textProperty().addListener((o, a, b) -> Settings.setHost(b));
-        port.textProperty().addListener((o, a, b) -> Settings.setPort(b));
+        AuthForm.keepAddress(host, port);
 
         page.widthProperty().addListener((o, a, w) -> placeSettings(w.doubleValue()));
 
         setBusy(true);
         ServerConnection.get().send(Protocol.GET_PROFILE, null, reply -> {
-            setBusy(false);
             if (reply.isOk()) {
                 fill(reply.getData(), true);
             } else {
-                say(profileMessage, false, AuthForm.messageFor(reply));
+                say(profileMessage, false, "Your profile didn't load. Open this page again.");
             }
+            setBusy(false); // after fill, Save stays off while there is no profile
         });
     }
 
@@ -289,7 +286,8 @@ public class ProfileController {
     // ---------- helpers ----------
 
     private void setBusy(boolean busy) {
-        saveButton.setDisable(busy);
+        // Saving sends the whole profile, so not before it has loaded: it would clear the birthday
+        saveButton.setDisable(busy || saved == null);
         passwordButton.setDisable(busy);
         showOnline.setDisable(busy);
         avatarButton.setDisable(busy);
