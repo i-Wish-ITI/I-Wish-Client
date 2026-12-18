@@ -60,7 +60,9 @@ public class ShellController {
     // Chat messages that came while their chat was not on screen, per friend id. Only this
     // session's live messages: the server keeps no read state for chats.
     private final Map<Integer, Integer> unreadChats = new HashMap<>();
-    // The C12 page while it is on screen; it gets every CHAT_MESSAGE
+    // The same for the secret gift chats, per wish id
+    private final Map<Integer, Integer> unreadPlans = new HashMap<>();
+    // The C12 or C13 page while it is on screen; it gets every CHAT_MESSAGE and GIFT_CHAT_MESSAGE
     private Consumer<JsonObject> chatPage;
     // One listener for the whole sign in, removed in dispose() when the shell is dropped
     private final Consumer<Message> chatListener = this::onPush;
@@ -77,7 +79,7 @@ public class ShellController {
 
         ServerConnection.get().addPushListener(chatListener);
 
-        // Friend requests come with their screen; chats count live messages (addUnreadChat)
+        // Friend requests come with their screen; chats count live messages (countUnread)
         setBadge(Screen.C04_FRIENDS, 0);
         setBadge(Screen.C12_CHAT, 0);
         setBadge(Screen.C14_ALERTS, Session.unread());
@@ -90,22 +92,23 @@ public class ShellController {
     }
 
     private void onPush(Message m) {
-        if (!Protocol.CHAT_MESSAGE.equals(m.getType()) || m.getData() == null) {
+        boolean chat = Protocol.CHAT_MESSAGE.equals(m.getType()) || Protocol.GIFT_CHAT_MESSAGE.equals(m.getType());
+        if (!chat || m.getData() == null) {
             return;
         }
         if (chatPage != null) {
-            chatPage.accept(m.getData()); // C12 shows it or counts it itself
+            chatPage.accept(m.getData()); // the page shows it or counts it itself
         } else {
-            addUnreadChat(m.getData().get("from").getAsInt());
+            countUnread(m.getData());
         }
     }
 
-    /** For C12: it gets every CHAT_MESSAGE while it is the page on screen. */
+    /** For C12 and C13: they get every live chat message while they are the page on screen. */
     public void setChatPage(Consumer<JsonObject> page) {
         chatPage = page;
     }
 
-    /** True when this is the C12 page on screen now. */
+    /** True when this is the chat page on screen now. */
     public boolean isChatPage(Consumer<JsonObject> page) {
         return page != null && chatPage == page;
     }
@@ -114,24 +117,56 @@ public class ShellController {
         return unreadChats.getOrDefault(friendId, 0);
     }
 
-    public void addUnreadChat(int friendId) {
-        unreadChats.merge(friendId, 1, Integer::sum);
-        setBadge(Screen.C12_CHAT, unreadChats.values().stream().mapToInt(Integer::intValue).sum());
+    public int unreadPlan(int wishId) {
+        return unreadPlans.getOrDefault(wishId, 0);
+    }
+
+    /** Counts a live message nobody is looking at. System lines (from 0) don't count. */
+    public void countUnread(JsonObject m) {
+        int from = m.get("from").getAsInt();
+        if (m.has("wish_id")) {
+            if (from != 0) {
+                unreadPlans.merge(m.get("wish_id").getAsInt(), 1, Integer::sum);
+            }
+        } else {
+            unreadChats.merge(from, 1, Integer::sum);
+        }
+        showUnread();
     }
 
     public void clearUnreadChat(int friendId) {
         unreadChats.remove(friendId);
-        setBadge(Screen.C12_CHAT, unreadChats.values().stream().mapToInt(Integer::intValue).sum());
+        showUnread();
+    }
+
+    public void clearUnreadPlan(int wishId) {
+        unreadPlans.remove(wishId);
+        showUnread();
+    }
+
+    private void showUnread() {
+        int count = 0;
+        for (int n : unreadChats.values()) {
+            count += n;
+        }
+        for (int n : unreadPlans.values()) {
+            count += n;
+        }
+        setBadge(Screen.C12_CHAT, count);
     }
 
     /** Called by Navigator before the screen loads: title, subtitle and the lit sidebar item. */
     public void enter(Screen screen) {
-        chatPage = null; // the next page sets it again if it is C12
-        pageTitle.setText(screen.title());
+        chatPage = null; // the next page sets it again if it is C12 or C13
+        if (screen != Screen.C11_CONTRIBUTE && screen != Screen.C13_GIFTCHAT) {
+            GiftChatController.forgetPlan(); // only Chip in comes back to its plan
+        }
+        // C12 and C13 are one page in the design
+        pageTitle.setText(screen == Screen.C13_GIFTCHAT ? Screen.C12_CHAT.title() : screen.title());
         setSubtitle(switch (screen) {
             case C03_HOME -> "What your friends are wishing for";
             case C16_PROFILE -> "Your account and this app's settings";
-            case C12_CHAT -> "Plan surprises in secret, or just say hi";
+            case C12_CHAT, C13_GIFTCHAT -> "Plan surprises in secret, or just say hi";
             default -> "";
         });
         // Profile has no search and no Add a wish in the design
