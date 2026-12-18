@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<StackPane fx:id="overlay" styleClass="page-bg" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ContributeController">
+<StackPane fx:id="overlay" styleClass="page-bg" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/21" fx:controller="com.iwish.client.controller.ContributeController">
 
     <fx:define>
         <ToggleGroup fx:id="amountGroup" />

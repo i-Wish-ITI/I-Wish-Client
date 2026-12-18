@@ -60,12 +60,17 @@ public class AlertsController {
 
     private final List<Notice> notices = new ArrayList<>();
 
+    /** True once a row sends us to the video, so the alerts subtitle is not painted again. */
+    private boolean showingVideo;
+
     @FXML
     private void initialize() {
         noticeList.getChildren().clear();
         earlierList.getChildren().clear();
         earlierLabel.setVisible(false);
         earlierLabel.setManaged(false);
+        // A notification that arrives while this screen is open reloads it.
+        NotificationToasts.setNotifyListener(this::loadNotifications);
         loadNotifications();
     }
 
@@ -212,6 +217,11 @@ public class AlertsController {
     private void onRowClicked(Notice notice) {
         markRead(notice);
         if ("GIFT_READY".equals(notice.type)) {
+            // The screen is about to change, so the alerts subtitle stops belonging to us.
+            showingVideo = true;
+            if (Navigator.shell() != null) {
+                Navigator.shell().setSubtitle("");
+            }
             GiftVideo.open(notice.wishId, null);
         }
     }
@@ -381,7 +391,7 @@ public class AlertsController {
             }
         }
         ShellController shell = Navigator.shell();
-        if (shell != null) {
+        if (shell != null && !showingVideo) {
             shell.setSubtitle(unread == 0 ? "You are all caught up" : unread + " unread");
         }
         NotificationToasts.setUnread(unread);

@@ -13,6 +13,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.control.ToggleButton;
 import javafx.scene.control.ToggleGroup;
+import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -63,6 +64,8 @@ public class ContributeController {
     private int wishId;
     private String ownerName = "";
     private String itemName = "";
+    private String category = "";
+    private String imagePath = "";
     private BigDecimal price = BigDecimal.ZERO;
     private BigDecimal collected = BigDecimal.ZERO;
     private BigDecimal remaining = BigDecimal.ZERO;
@@ -127,22 +130,55 @@ public class ContributeController {
         subtitle.setText(itemName.isEmpty() ? "EGP " + plain(this.price) : itemName + " · EGP " + plain(this.price));
         footerNote.setText("Hidden from " + this.ownerName + " until it's funded");
 
+        refreshItemDetails();
+
         // The wish's own note arrives with the wish; until the caller sets one,
         // the quote tile stays out of the dialog instead of showing a sample.
         hideNote();
 
-        chipAll.setText("All " + plain(this.remaining));
-        chip100.setVisible(this.remaining.compareTo(new BigDecimal("100")) >= 0);
-        chip100.setManaged(chip100.isVisible());
-        chip200.setVisible(this.remaining.compareTo(new BigDecimal("200")) >= 0);
-        chip200.setManaged(chip200.isVisible());
+        refreshLimits();
 
-        setAmountText(this.remaining.min(new BigDecimal("100")));
-        helper.setText("Min EGP " + plain(this.minimum) + " · max EGP " + plain(this.remaining)
-                + ". It's a pledge, so no real payment is made. The other contributors get a progress notice.");
+        BigDecimal start = this.remaining.min(new BigDecimal("100"));
+        if (start.compareTo(floorFor()) < 0) {
+            start = floorFor();
+        }
+        setAmountText(start);
 
         refreshProgressBar();
         refreshButtonText();
+    }
+
+    /**
+     * Gives the dialog the wish's category and picture. The screen that opens the dialog has both
+     * on the wish it is showing, so it hands them over here; anything it does not have stays out
+     * of the dialog instead of showing a sample.
+     */
+    public void setItemDetails(String category, String imagePath) {
+        this.category = category == null ? "" : category;
+        this.imagePath = imagePath == null ? "" : imagePath;
+        refreshItemDetails();
+    }
+
+    private void refreshItemDetails() {
+        boolean hasCategory = !this.category.isBlank();
+        categoryChip.setText(hasCategory ? this.category : "");
+        categoryChip.setVisible(hasCategory);
+        categoryChip.setManaged(hasCategory);
+
+        boolean hasImage = false;
+        if (!this.imagePath.isBlank()) {
+            try {
+                itemImage.setImage(new Image(this.imagePath, true));
+                hasImage = true;
+            } catch (RuntimeException notAnImage) {
+                hasImage = false;
+            }
+        }
+        if (!hasImage) {
+            itemImage.setImage(null);
+        }
+        itemImage.setVisible(hasImage);
+        itemImage.setManaged(hasImage);
     }
 
     /** Shows the wish owner's own note in the quote tile. */
@@ -167,6 +203,44 @@ public class ContributeController {
         return fromPercent.max(MIN_ABSOLUTE);
     }
 
+    /**
+     * The smallest amount this wish will take. It is the 5% floor, except when less than that is
+     * still missing: then the remainder itself finishes the wish, so it is allowed.
+     */
+    private BigDecimal floorFor() {
+        return this.minimum.min(this.remaining);
+    }
+
+    /**
+     * The All chip, the two quick chips and the helper line all quote the amount still missing,
+     * so they are rebuilt together whenever that amount changes.
+     */
+    private void refreshLimits() {
+        chipAll.setText("All " + plain(this.remaining));
+        chip100.setVisible(this.remaining.compareTo(new BigDecimal("100")) >= 0);
+        chip100.setManaged(chip100.isVisible());
+        chip200.setVisible(this.remaining.compareTo(new BigDecimal("200")) >= 0);
+        chip200.setManaged(chip200.isVisible());
+
+        helper.setText("Min EGP " + plain(floorFor()) + " · max EGP " + plain(this.remaining)
+                + ". It's a pledge, so no real payment is made. The other contributors get a progress notice.");
+
+        if (this.remaining.compareTo(BigDecimal.ZERO) <= 0) {
+            amountGroup.selectToggle(null);
+            amount.setText("");
+            chipInButton.setDisable(true);
+        }
+    }
+
+    /** While the request is in flight the form is frozen, so the same chip-in cannot be sent twice. */
+    private void setFormDisabled(boolean disabled) {
+        chipInButton.setDisable(disabled);
+        amount.setDisable(disabled);
+        chip100.setDisable(disabled);
+        chip200.setDisable(disabled);
+        chipAll.setDisable(disabled);
+    }
+
     @FXML
     private void onChipIn() {
         if (busy) {
@@ -183,8 +257,8 @@ public class ContributeController {
             showError("This wish is already funded");
             return;
         }
-        if (value.compareTo(minimum) < 0) {
-            showError("The minimum is EGP " + plain(minimum));
+        if (value.compareTo(floorFor()) < 0) {
+            showError("The minimum is EGP " + plain(floorFor()));
             return;
         }
         if (value.compareTo(remaining) > 0) {
@@ -197,7 +271,7 @@ public class ContributeController {
         body.addProperty("amount", value);
 
         busy = true;
-        chipInButton.setDisable(true);
+        setFormDisabled(true);
         ServerConnection.get().send(Protocol.CONTRIBUTE, body, this::onReply);
     }
 
@@ -208,7 +282,7 @@ public class ContributeController {
 
     private void onReply(Message reply) {
         busy = false;
-        chipInButton.setDisable(false);
+        setFormDisabled(false);
 
         if (reply == null) {
             showError("No answer from the server");
@@ -222,7 +296,20 @@ public class ContributeController {
         JsonObject data = reply.getData();
         collected = decimal(data, "collected", collected);
         remaining = price.subtract(collected).max(BigDecimal.ZERO);
+
+        // The chip-in landed, so the amount still missing changed: the chips, the helper line
+        // and the amount in the field follow it instead of quoting the old numbers.
+        refreshLimits();
+        if (remaining.compareTo(BigDecimal.ZERO) > 0) {
+            BigDecimal next = remaining.min(new BigDecimal("100"));
+            if (next.compareTo(floorFor()) < 0) {
+                next = floorFor();
+            }
+            setAmountText(next);
+        }
+
         refreshProgressBar();
+        refreshButtonText();
         showMessage("Done. Your gift stays hidden from " + ownerName + " until it's funded.", false);
     }
 

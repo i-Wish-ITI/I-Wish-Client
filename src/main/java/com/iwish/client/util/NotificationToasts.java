@@ -1,5 +1,7 @@
 package com.iwish.client.util;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.iwish.client.controller.ShellController;
 import com.iwish.client.net.Message;
@@ -34,11 +36,19 @@ public final class NotificationToasts {
 
     private static final Duration VISIBLE_FOR = Duration.seconds(4);
     private static final int MAX_ON_SCREEN = 3;
+    /** Roughly one toast plus its gap, used to push the older ones up. */
+    private static final double TOAST_STEP = 64;
 
     private static final List<StackPane> LAYERS = new ArrayList<>();
 
     private static boolean started;
     private static int unread;
+
+    /** The shell we last painted. A new one means a new sign-in, so the count starts over. */
+    private static ShellController paintedShell;
+
+    /** The screen that wants to reload when a NOTIFY arrives. Alerts sets this on load. */
+    private static Runnable notifyListener;
 
     private NotificationToasts() {
     }
@@ -58,6 +68,33 @@ public final class NotificationToasts {
         refreshBadge();
     }
 
+    /** The Alerts screen asks to be reloaded whenever a notification is pushed. */
+    public static void setNotifyListener(Runnable listener) {
+        notifyListener = listener;
+    }
+
+    /**
+     * Reads the unread count the server already holds for this session, so the badge is right
+     * the moment the user signs in instead of only after they open Alerts.
+     */
+    public static void syncFromServer() {
+        ServerConnection.get().send(Protocol.GET_NOTIFICATIONS, new JsonObject(), reply -> {
+            if (reply == null || reply.isError()) {
+                return;
+            }
+            JsonArray array = reply.getData().getAsJsonArray("notifications");
+            int count = 0;
+            if (array != null) {
+                for (JsonElement element : array) {
+                    if (element.isJsonObject() && !booleanOf(element.getAsJsonObject(), "read", false)) {
+                        count++;
+                    }
+                }
+            }
+            setUnread(count);
+        });
+    }
+
     private static void onPush(Message push) {
         if (push == null || !Protocol.NOTIFY.equals(push.getType())) {
             return;
@@ -69,12 +106,23 @@ public final class NotificationToasts {
         unread++;
         refreshBadge();
         show(titleFor(type), message);
+
+        // Alerts is open somewhere: it reloads so the new row appears without leaving the screen.
+        if (notifyListener != null) {
+            notifyListener.run();
+        }
     }
 
     private static void refreshBadge() {
         ShellController shell = Navigator.shell();
         if (shell == null) {
             return;
+        }
+        if (shell != paintedShell) {
+            // A new shell is a new sign-in, so the previous user's count does not carry over.
+            paintedShell = shell;
+            unread = 0;
+            syncFromServer();
         }
         shell.setBadge(Screen.C14_ALERTS, unread);
     }
@@ -116,13 +164,31 @@ public final class NotificationToasts {
         while (LAYERS.size() > MAX_ON_SCREEN) {
             remove(LAYERS.remove(0));
         }
+        restack();
 
         PauseTransition wait = new PauseTransition(VISIBLE_FOR);
         wait.setOnFinished(event -> {
             LAYERS.remove(layer);
             remove(layer);
+            restack();
         });
         wait.play();
+    }
+
+    /**
+     * Stacks the toasts that are showing so they never land on top of each other: the newest sits
+     * lowest, and the ones still on screen are pushed up by its height.
+     */
+    private static void restack() {
+        for (int i = 0; i < LAYERS.size(); i++) {
+            StackPane layer = LAYERS.get(i);
+            if (layer.getChildren().isEmpty()) {
+                continue;
+            }
+            int fromBottom = LAYERS.size() - 1 - i;
+            Node toast = layer.getChildren().get(0);
+            StackPane.setMargin(toast, new Insets(0, 0, 28 + fromBottom * TOAST_STEP, 0));
+        }
     }
 
     private static void remove(StackPane layer) {
@@ -150,6 +216,17 @@ public final class NotificationToasts {
         try {
             return data.get(field).getAsString();
         } catch (RuntimeException notAString) {
+            return fallback;
+        }
+    }
+
+    private static boolean booleanOf(JsonObject json, String field, boolean fallback) {
+        if (json == null || !json.has(field) || json.get(field).isJsonNull()) {
+            return fallback;
+        }
+        try {
+            return json.get(field).getAsBoolean();
+        } catch (RuntimeException notABoolean) {
             return fallback;
         }
     }
