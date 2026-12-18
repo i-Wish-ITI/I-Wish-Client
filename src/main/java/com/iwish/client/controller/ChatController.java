@@ -311,6 +311,10 @@ public class ChatController {
             for (JsonElement e : reply.getData().getAsJsonArray("messages")) {
                 history.add(e.getAsJsonObject());
             }
+            // A message sent just before this chat was picked may be drawn already, and the history has it too
+            messages.getChildren().clear();
+            lastDay = null;
+            lastSender = null;
             for (JsonObject m : history) {
                 addMessage(m.get("from").getAsInt(), m.get("text").getAsString(), time(m));
             }
@@ -452,7 +456,9 @@ public class ChatController {
             to.lastTime = time;
             moveToTop(to);
             if (selected == to) {
-                input.clear();
+                if (input.getText().strip().equals(text)) {
+                    input.clear(); // unless the next message is being typed already
+                }
                 addMessage(Session.userId(), text, time);
             }
             renderList();
