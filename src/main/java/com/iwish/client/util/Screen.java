@@ -12,7 +12,7 @@ public enum Screen {
     C09_DELETEWISH("C09", "Delete wish", "fxml/C09_DeleteWish.fxml"),
     C10_FRIENDWISHES("C10", "Friend's wishes", "fxml/C10_FriendWishes.fxml"),
     C11_CONTRIBUTE("C11", "Contribute", "fxml/C11_Contribute.fxml"),
-    C12_CHAT("C12", "Chat", "fxml/C12_Chat.fxml"),
+    C12_CHAT("C12", "Chats", "fxml/C12_Chat.fxml"),
     C13_GIFTCHAT("C13", "Secret gift chat", "fxml/C13_GiftChat.fxml"),
     C14_ALERTS("C14", "Alerts", "fxml/C14_Alerts.fxml"),
     C15_CONGRATSVIDEO("C15", "Congratulations video", "fxml/C15_CongratsVideo.fxml"),
