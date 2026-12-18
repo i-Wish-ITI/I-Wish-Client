@@ -15,9 +15,16 @@ public final class Session {
     public static void start(int id, String name, String mail, String avatarId, int unreadCount) {
         userId = id;
         fullName = name;
-        email = mail;
+        email = mail == null ? null : mail.strip().toLowerCase();
         avatar = avatarId;
         unread = unreadCount;
+    }
+
+    /** After GET_PROFILE or UPDATE_PROFILE (C16). */
+    public static void update(String name, String mail, String avatarId) {
+        fullName = name;
+        email = mail;
+        avatar = avatarId;
     }
 
     public static void clear() {
@@ -40,7 +47,7 @@ public final class Session {
         return fullName;
     }
 
-    // The LOGIN reply has no email, so this is the one typed on the form
+    // The LOGIN reply has no email, so this is the one typed on the form until GET_PROFILE
     public static String email() {
         return email;
     }

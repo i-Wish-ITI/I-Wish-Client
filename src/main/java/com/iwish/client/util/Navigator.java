@@ -46,6 +46,9 @@ public final class Navigator {
      */
     public static FXMLLoader show(Screen screen) {
         if (!screen.inShell()) {
+            if (shell != null) {
+                shell.dispose();
+            }
             shell = null; // the next sign in builds a new shell for the new user
             FXMLLoader loader = loader(screen.fxml());
             setScene(load(loader));
@@ -57,8 +60,10 @@ public final class Navigator {
             setScene(load(shellLoader));
             shell = shellLoader.getController();
         }
+        // Title, sidebar and top bar first, so the page can change them while it loads (setSubtitle)
+        shell.enter(screen);
         FXMLLoader loader = loader(screen.fxml());
-        shell.showPage(screen, load(loader));
+        shell.setPage(load(loader));
         stage.setTitle("i-Wish | " + screen.title());
         return loader;
     }

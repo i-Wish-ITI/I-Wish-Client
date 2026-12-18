@@ -5,6 +5,7 @@ import com.iwish.client.model.Session;
 import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Navigator;
+import com.iwish.client.util.NotificationToasts;
 import com.iwish.client.util.Screen;
 import javafx.application.Application;
 import javafx.stage.Stage;
@@ -26,6 +27,11 @@ public class App extends Application {
                 closeReason = "The admin signed you out.";
             }
         });
+
+        // The live side of notifications: one listener for NOTIFY for the whole
+        // session, which shows the toast and raises the Alerts badge.
+        NotificationToasts.start();
+
         conn.setOnDisconnect(this::connectionLost);
 
         Navigator.show(Screen.C01_SIGNIN);

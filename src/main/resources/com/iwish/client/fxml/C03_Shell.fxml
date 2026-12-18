@@ -137,7 +137,7 @@
                         <Label fx:id="pageTitle" text="Home" styleClass="h1"/>
                         <Label fx:id="pageSubtitle" text="What your friends are wishing for" styleClass="muted"/>
                     </VBox>
-                    <StackPane HBox.hgrow="SOMETIMES">
+                    <StackPane fx:id="searchBox" HBox.hgrow="SOMETIMES">
                         <TextField fx:id="search" promptText="Search people" styleClass="search-field" prefWidth="280.0" minWidth="180.0" onAction="#search"/>
                         <HBox alignment="CENTER_LEFT" mouseTransparent="true" pickOnBounds="false">
                             <padding>
@@ -150,7 +150,7 @@
                             </StackPane>
                         </HBox>
                     </StackPane>
-                    <Button text="Add a wish" styleClass="btn-primary" minWidth="-Infinity" onAction="#addWish">
+                    <Button fx:id="addWishButton" text="Add a wish" styleClass="btn-primary" minWidth="-Infinity" onAction="#addWish">
                         <graphic>
                             <StackPane styleClass="i18" mouseTransparent="true">
                                 <Group>
