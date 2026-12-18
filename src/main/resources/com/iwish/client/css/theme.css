@@ -396,3 +396,10 @@
 .quote-tile .label { -fx-text-fill: gold-ink; }
 .empty-card { -fx-alignment: center; -fx-spacing: 12px; -fx-padding: 48px 32px; }
 
+
+/* On/off switch: a ToggleButton with styleClass "switch" and a Circle with "switch-thumb" as its graphic (C16). */
+.switch { -fx-background-color: line-2; -fx-background-radius: 12px; -fx-background-insets: 0; -fx-min-width: 42px; -fx-pref-width: 42px; -fx-max-width: 42px; -fx-min-height: 24px; -fx-pref-height: 24px; -fx-max-height: 24px; -fx-padding: 0 3px; -fx-alignment: center-left; -fx-content-display: graphic-only; -fx-cursor: hand; }
+.switch:selected { -fx-background-color: mint-ink; -fx-alignment: center-right; }
+.switch:hover { -fx-opacity: 0.92; }
+.switch-thumb { -fx-fill: white; }
+.divider { -fx-background-color: line; -fx-min-height: 1px; -fx-max-height: 1px; }

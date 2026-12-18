@@ -9,7 +9,9 @@ import com.iwish.client.util.Screen;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
 import javafx.scene.Parent;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.input.KeyCode;
@@ -41,6 +43,8 @@ public class ShellController {
     @FXML private Label pageTitle;
     @FXML private Label pageSubtitle;
     @FXML private TextField search;
+    @FXML private StackPane searchBox;
+    @FXML private Button addWishButton;
     @FXML private StackPane pageHost;
 
     // What was typed in the top bar search, for the Find people screen (C06).
@@ -57,9 +61,7 @@ public class ShellController {
         navScreens.put(navChats, Screen.C12_CHAT);
         navScreens.put(navAlerts, Screen.C14_ALERTS);
 
-        meName.setText(Session.fullName());
-        meEmail.setText(Session.email());
-        Avatars.paint(meAvatar, Session.avatar(), Session.fullName());
+        refreshMe();
 
         // Friend requests and unread chats come with their own screens, hidden until then
         setBadge(Screen.C04_FRIENDS, 0);
@@ -67,11 +69,20 @@ public class ShellController {
         setBadge(Screen.C14_ALERTS, Session.unread());
     }
 
-    /** Called by Navigator: puts the screen in the page area and marks its sidebar item. */
-    public void showPage(Screen screen, Parent page) {
-        pageHost.getChildren().setAll(page);
+    /** Called by Navigator before the screen loads: title, subtitle and the lit sidebar item. */
+    public void enter(Screen screen) {
         pageTitle.setText(screen.title());
-        setSubtitle(screen == Screen.C03_HOME ? "What your friends are wishing for" : "");
+        setSubtitle(switch (screen) {
+            case C03_HOME -> "What your friends are wishing for";
+            case C16_PROFILE -> "Your account and this app's settings";
+            default -> "";
+        });
+        // Profile has no search and no Add a wish in the design
+        boolean tools = screen != Screen.C16_PROFILE;
+        for (Node n : new Node[] {searchBox, addWishButton}) {
+            n.setVisible(tools);
+            n.setManaged(tools);
+        }
         Screen item = sidebarItemFor(screen);
         navScreens.forEach((nav, s) -> {
             nav.getStyleClass().remove("active");
@@ -82,6 +93,18 @@ public class ShellController {
         if (screen != Screen.C06_FINDPEOPLE) {
             search.clear();
         }
+    }
+
+    /** Called by Navigator after the screen loaded: puts it in the page area. */
+    public void setPage(Parent page) {
+        pageHost.getChildren().setAll(page);
+    }
+
+    /** Name, email and avatar at the bottom of the sidebar, from Session. */
+    public void refreshMe() {
+        meName.setText(Session.fullName());
+        meEmail.setText(Session.email());
+        Avatars.paint(meAvatar, Session.avatar(), Session.fullName());
     }
 
     /** The grey line under the page title. Empty hides it. */
@@ -150,8 +173,9 @@ public class ShellController {
         Navigator.show(Screen.C16_PROFILE);
     }
 
+    /** The sidebar button and the C16 Sign out button. */
     @FXML
-    private void signOut() {
+    public void signOut() {
         // The server ends the session and keeps the connection, so Sign in can reuse it.
         // The line is written before we move on, so the server reads it before any next LOGIN.
         ServerConnection.get().request(Protocol.LOGOUT, null);

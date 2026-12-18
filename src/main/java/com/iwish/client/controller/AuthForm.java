@@ -3,6 +3,7 @@ package com.iwish.client.controller;
 import com.iwish.client.net.Message;
 import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
+import com.iwish.client.util.Settings;
 import java.io.IOException;
 import java.util.function.Consumer;
 import java.util.regex.Pattern;
@@ -25,9 +26,6 @@ public abstract class AuthForm {
     // Same rule as the server (AuthHandler)
     protected static final Pattern EMAIL = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
 
-    // Kept while the app runs, so both screens show the same address
-    private static String hostText = "127.0.0.1";
-    private static String portText = String.valueOf(Protocol.PORT);
     private static String connectedHost;
     private static int connectedPort;
 
@@ -47,10 +45,8 @@ public abstract class AuthForm {
     @FXML
     public void initialize() {
         current = this;
-        host.setText(hostText);
-        port.setText(portText);
-        host.textProperty().addListener((o, a, b) -> hostText = b);
-        port.textProperty().addListener((o, a, b) -> portText = b);
+        // Saved on this PC, the same address is on C01, C02 and C16
+        keepAddress(host, port);
 
         passwordShown.textProperty().bindBidirectional(password.textProperty());
         showPassword.selectedProperty().addListener((o, a, b) -> {
@@ -72,6 +68,30 @@ public abstract class AuthForm {
 
     // ---------- the server box ----------
 
+    /** Shows the saved server address and saves it again when the user leaves the box. */
+    static void keepAddress(TextField host, TextField port) {
+        host.setText(Settings.host());
+        port.setText(Settings.port());
+        host.focusedProperty().addListener((o, a, focused) -> {
+            if (!focused && !windowLeft(host)) {
+                Settings.setHost(host.getText());
+                host.setText(Settings.host());
+            }
+        });
+        port.focusedProperty().addListener((o, a, focused) -> {
+            if (!focused && !windowLeft(port)) {
+                Settings.setPort(port.getText());
+                port.setText(Settings.port());
+            }
+        });
+    }
+
+    // Closing the app or switching to another one also takes the focus away, but the user isn't done typing
+    private static boolean windowLeft(TextField field) {
+        return field.getScene() != null && field.getScene().getWindow() != null
+                && !field.getScene().getWindow().isFocused();
+    }
+
     @FXML
     protected void testServer() {
         connect(() -> showStatus(true), () -> showStatus(false));
@@ -92,7 +112,11 @@ public abstract class AuthForm {
                 return null;
             }
         };
-        task.setOnSucceeded(e -> onConnected.run());
+        task.setOnSucceeded(e -> {
+            Settings.setHost(h); // pressing Enter doesn't leave the box
+            Settings.setPort(String.valueOf(p));
+            onConnected.run();
+        });
         task.setOnFailed(e -> {
             showStatus(false);
             onFailed.run();
