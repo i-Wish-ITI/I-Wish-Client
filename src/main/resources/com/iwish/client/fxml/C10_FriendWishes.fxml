@@ -1,5 +1,107 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false"
+            prefWidth="856.0" prefHeight="615.0"
+            stylesheets="@../css/theme.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.iwish.client.controller.FriendWishesController">
+    <content>
+        <VBox styleClass="content" spacing="18.0">
+            <!-- Inline error / status banner -->
+            <HBox fx:id="errorBanner" styleClass="notice-bar" visible="false" managed="false">
+                <StackPane styleClass="i18" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M12 9v4 M12 17h.01 M10.29 3.86l-8.2 14.2a2 2 0 0 0 1.72 3h16.4a2 2 0 0 0 1.72 -3l-8.2 -14.2a2 2 0 0 0 -3.44 0z"
+                                 scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                    </Group>
+                </StackPane>
+                <Label fx:id="errorLabel" text="" wrapText="true" HBox.hgrow="ALWAYS"/>
+                <Button text="Dismiss" styleClass="btn-ghost, btn-sm" onAction="#dismissError"/>
+            </HBox>
+
+            <!-- Friend header strip -->
+            <HBox styleClass="card, card-pad" alignment="CENTER_LEFT" spacing="14.0">
+                <Button text="Back to friends" styleClass="btn-ghost, btn-sm" onAction="#backToFriends">
+                    <graphic>
+                        <StackPane styleClass="i16" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M15 6l-6 6l6 6"
+                                         scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+
+                <StackPane fx:id="friendAvatar" minWidth="44.0" prefWidth="44.0" maxWidth="44.0"
+                           minHeight="44.0" prefHeight="44.0" maxHeight="44.0">
+                    <Circle radius="22.0" fill="#7B61FF"/>
+                    <Label styleClass="avatar-initial" text="?" style="-fx-font-size: 18px;"/>
+                </StackPane>
+
+                <VBox spacing="1.0" minWidth="0.0">
+                    <Label fx:id="friendName" text="Friend" styleClass="bold"/>
+                    <Label fx:id="friendEmail" text="" styleClass="muted, small"/>
+                </VBox>
+
+                <Region HBox.hgrow="ALWAYS"/>
+
+                <Label fx:id="birthdayChip" text="" styleClass="chip, chip-gold"
+                       visible="false" managed="false"/>
+
+                <Button fx:id="chatBtn" text="Chat" styleClass="btn-ghost, btn-sm" onAction="#openChat">
+                    <graphic>
+                        <StackPane styleClass="i16" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"
+                                         scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+            </HBox>
+
+            <!-- Secret-chat privacy banner -->
+            <HBox styleClass="notice-bar" spacing="10.0" alignment="CENTER_LEFT">
+                <StackPane styleClass="i18" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M8 11v-4a4 4 0 0 1 8 0v4"
+                                 scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                    </Group>
+                </StackPane>
+                <Label fx:id="privacyNote"
+                       text="Your friend never sees who chipped in or the secret chats. Fully funded wishes take no more money."
+                       styleClass="bold" wrapText="true" HBox.hgrow="ALWAYS"/>
+            </HBox>
+
+            <!-- Wishes grid -->
+            <GridPane fx:id="wishesGrid" hgap="18.0" vgap="18.0">
+                <columnConstraints>
+                    <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+                    <ColumnConstraints percentWidth="50.0" hgrow="ALWAYS"/>
+                </columnConstraints>
+            </GridPane>
+
+            <!-- Empty / not-friends state -->
+            <VBox fx:id="emptyCard" styleClass="card, empty-card" visible="false" managed="false">
+                <Label fx:id="emptyTitle" text="No wishes to show" styleClass="h3"/>
+                <Label fx:id="emptySubtitle" text="This friend hasn't added any wishes yet."
+                       styleClass="muted, small" wrapText="true"/>
+                <Button text="Back to friends" styleClass="btn-ghost, btn-sm" onAction="#backToFriends"/>
+            </VBox>
+        </VBox>
+    </content>
+</ScrollPane>
