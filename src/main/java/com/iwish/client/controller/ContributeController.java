@@ -301,11 +301,11 @@ public class ContributeController {
         // and the amount in the field follow it instead of quoting the old numbers.
         refreshLimits();
         if (remaining.compareTo(BigDecimal.ZERO) > 0) {
-            BigDecimal next = remaining.min(new BigDecimal("100"));
-            if (next.compareTo(floorFor()) < 0) {
-                next = floorFor();
-            }
-            setAmountText(next);
+            // The field is emptied on purpose: a second chip-in has to be a new decision,
+            // not the same click landing twice on a button that came back to life.
+            amountGroup.selectToggle(null);
+            amount.clear();
+            chipInButton.setDisable(true);
         }
 
         refreshProgressBar();
@@ -384,10 +384,12 @@ public class ContributeController {
 
     private void refreshButtonText() {
         BigDecimal value = readAmount();
-        if (value == null || value.compareTo(BigDecimal.ZERO) <= 0) {
-            chipInButton.setText("Chip in");
-        } else {
-            chipInButton.setText("Chip in EGP " + plain(value));
+        boolean hasAmount = value != null && value.compareTo(BigDecimal.ZERO) > 0;
+        chipInButton.setText(hasAmount ? "Chip in EGP " + plain(value) : "Chip in");
+
+        // Nothing to send while the field is empty or the wish is funded, so the button waits.
+        if (!busy) {
+            chipInButton.setDisable(!hasAmount || this.remaining.compareTo(BigDecimal.ZERO) <= 0);
         }
     }
 

@@ -164,6 +164,9 @@ public final class NotificationToasts {
         while (LAYERS.size() > MAX_ON_SCREEN) {
             remove(LAYERS.remove(0));
         }
+        // Laid out once so the stacking can measure how tall this toast actually is.
+        root.applyCss();
+        root.layout();
         restack();
 
         PauseTransition wait = new PauseTransition(VISIBLE_FOR);
@@ -180,14 +183,21 @@ public final class NotificationToasts {
      * lowest, and the ones still on screen are pushed up by its height.
      */
     private static void restack() {
-        for (int i = 0; i < LAYERS.size(); i++) {
+        double offset = 28;
+        for (int i = LAYERS.size() - 1; i >= 0; i--) {
             StackPane layer = LAYERS.get(i);
             if (layer.getChildren().isEmpty()) {
                 continue;
             }
-            int fromBottom = LAYERS.size() - 1 - i;
-            Node toast = layer.getChildren().get(0);
-            StackPane.setMargin(toast, new Insets(0, 0, 28 + fromBottom * TOAST_STEP, 0));
+            Region toast = (Region) layer.getChildren().get(0);
+            StackPane.setMargin(toast, new Insets(0, 0, offset, 0));
+
+            // The toast is as tall as its message, so a three line one needs more room than a one line one.
+            double height = toast.getBoundsInParent().getHeight();
+            if (height <= 0) {
+                height = toast.prefHeight(toast.getWidth() > 0 ? toast.getWidth() : 360);
+            }
+            offset += (height > 0 ? height : TOAST_STEP) + 10;
         }
     }
 

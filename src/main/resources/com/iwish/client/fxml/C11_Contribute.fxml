@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
 
-<StackPane fx:id="overlay" styleClass="page-bg" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/21" fx:controller="com.iwish.client.controller.ContributeController">
+<StackPane fx:id="overlay" styleClass="page-bg" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ContributeController">
 
     <fx:define>
         <ToggleGroup fx:id="amountGroup" />
@@ -72,10 +72,7 @@
 
                                         <HBox spacing="8.0">
                                             <children>
-                                                <ToggleButton fx:id="chip100" prefHeight="39.0" prefWidth="63.0" styleClass="amount-chip" text="100">
-                                       <toggleGroup>
-                                          <ToggleGroup fx:id="amountGroup" />
-                                       </toggleGroup></ToggleButton>
+                                                <ToggleButton fx:id="chip100" prefHeight="39.0" prefWidth="63.0" styleClass="amount-chip" text="100" toggleGroup="$amountGroup" />
                                                 <ToggleButton fx:id="chip200" prefHeight="39.0" prefWidth="64.0" styleClass="amount-chip" text="200" toggleGroup="$amountGroup" />
                                                 <ToggleButton fx:id="chipAll" prefHeight="39.0" prefWidth="96.0" styleClass="amount-chip" text="All 480" toggleGroup="$amountGroup" />
                                             </children>

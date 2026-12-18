@@ -98,8 +98,7 @@ public final class Protocol {
     public static final String IS_OWNER = "IS_OWNER";
     public static final String NOT_OWNER = "NOT_OWNER";
     public static final String NOT_FUNDED = "NOT_FUNDED";
-    // NOT_FRIENDS is also used by the friends and chats requests, so keep one definition only
-    public static final String NOT_FRIENDS = "NOT_FRIENDS";
+    
 
     // TODO Ahmed: friends, catalog and wishes errors
 

@@ -282,6 +282,9 @@ public class AlertsController {
 
     /** Fills the banner and wires its two buttons. */
     private void showHero(int wishId, String name, List<String> names, String videoKey) {
+        // A long item name has to wrap, otherwise it pushes the two buttons off the card.
+        heroTitle.setWrapText(true);
+        heroSubtitle.setWrapText(true);
         heroTitle.setText(name + " is fully funded!");
         heroSubtitle.setText(sentenceFor(names));
         buildAvatars(names);
