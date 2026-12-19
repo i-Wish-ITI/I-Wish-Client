@@ -56,14 +56,16 @@ public final class Protocol {
     public static final String JOIN_GIFT_CHAT = "JOIN_GIFT_CHAT";
     public static final String GET_GIFT_CHAT = "GET_GIFT_CHAT";
     public static final String SEND_GIFT_CHAT = "SEND_GIFT_CHAT";
+    // chip-in and notifications (Zahira)
+    public static final String CONTRIBUTE = "CONTRIBUTE";
+    public static final String GET_COMPLETION = "GET_COMPLETION";
+    public static final String GET_NOTIFICATIONS = "GET_NOTIFICATIONS";
+    public static final String MARK_READ = "MARK_READ";
     // keep alive
     public static final String PING = "PING";
 
     // TODO Ahmed: friends, catalog and wishes requests from PROTOCOL.md
     // (SEARCH_USERS ... REMOVE_FRIEND, GET_CATALOG ... GET_FRIEND_WISHES)
-
-    // TODO Zahira: chip-in and notifications requests from PROTOCOL.md
-    // (CONTRIBUTE, GET_COMPLETION, GET_NOTIFICATIONS, MARK_READ)
 
     // ---------- pushes (server to client, no id) ----------
     public static final String CHAT_MESSAGE = "CHAT_MESSAGE";
@@ -72,7 +74,7 @@ public final class Protocol {
     // TODO Ahmed: FRIENDS_CHANGED
     public static final String SERVER_STOPPING = "SERVER_STOPPING"; // the admin pressed Stop
     public static final String KICKED = "KICKED"; // the admin kicked this user
-    // TODO Zahira: NOTIFY
+    public static final String NOTIFY = "NOTIFY"; // a new notification for the signed-in user
 
     // ---------- error codes ----------
     // any request
@@ -88,10 +90,21 @@ public final class Protocol {
     // chats (Mazen)
     public static final String NOT_FRIENDS = "NOT_FRIENDS";
     public static final String NOT_MEMBER = "NOT_MEMBER";
+    // chip-in and notifications (Zahira)
+    public static final String NOT_FOUND = "NOT_FOUND";
+    public static final String AMOUNT_TOO_SMALL = "AMOUNT_TOO_SMALL"; // the error data carries min
+    public static final String AMOUNT_TOO_BIG = "AMOUNT_TOO_BIG";     // the error data carries max
+    public static final String ITEM_COMPLETE = "ITEM_COMPLETE";
+    public static final String IS_OWNER = "IS_OWNER";
+    public static final String NOT_OWNER = "NOT_OWNER";
+    public static final String NOT_FUNDED = "NOT_FUNDED";
+    
 
-    // TODO Ahmed: friends, catalog and wishes errors (NOT_FRIENDS is used by the chats too)
-    // TODO Zahira: chip-in errors
+    // TODO Ahmed: friends, catalog and wishes errors
 
     // TODO Ahmed: relation values for SEARCH_USERS and wish status values
-    // TODO Zahira: notification types (same as the notifications table)
+    // ---------- notification types (the type column of notifications) ----------
+    public static final String PROGRESS = "PROGRESS";           // to the other contributors
+    public static final String GIFT_COMPLETE = "GIFT_COMPLETE"; // to all contributors when it is funded
+    public static final String GIFT_READY = "GIFT_READY";       // to the owner, once
 }
