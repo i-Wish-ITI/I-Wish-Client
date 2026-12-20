@@ -32,6 +32,8 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import javafx.application.Platform;
+import javafx.scene.shape.Rectangle;
 
 public class FriendWishesController {
 
@@ -39,6 +41,7 @@ public class FriendWishesController {
     private static final String STATUS_FUNDED = "FUNDED";
     private int wishesRequestSeq = 0;
     private int friendRequestSeq = 0;
+    private int renderGeneration = 0;
 
     private static Integer targetFriendId;
     private static Integer selectedWishId;
@@ -261,7 +264,12 @@ public class FriendWishesController {
     }
 
     private void renderWishes(JsonArray items) {
+        renderGeneration++;
+        final int gen = renderGeneration;
         wishesGrid.getChildren().clear();
+        wishesGrid.setMinWidth(0.0);
+        wishesGrid.setMaxWidth(Double.MAX_VALUE);
+
         if (items.size() == 0) {
             showEmpty("No wishes yet", "When this friend adds wishes, they will appear here.");
             return;
@@ -274,12 +282,12 @@ public class FriendWishesController {
 
         for (int i = 0; i < items.size(); i++) {
             JsonObject wish = items.get(i).getAsJsonObject();
-            VBox card = buildWishCard(wish);
+            VBox card = buildWishCard(wish, gen);
             wishesGrid.add(card, i % cols, i / cols);
         }
     }
 
-    private VBox buildWishCard(JsonObject wish) {
+    private VBox buildWishCard(JsonObject wish, int gen) {
         int wishId = getInt(wish, "id", 0);
         String name = getString(wish, "name", "Wish");
         String category = getString(wish, "category", "Wish");
@@ -314,18 +322,30 @@ public class FriendWishesController {
 
         VBox card = new VBox(14.0);
         card.getStyleClass().addAll("card", "wish-card");
+        card.setMinWidth(0.0);
+        card.setMaxWidth(Double.MAX_VALUE);
 
         StackPane media = new StackPane();
-        media.setMinHeight(190.0);
-        media.setPrefHeight(200.0);
+        media.setMinSize(0.0, 200.0);
+        media.setPrefSize(Region.USE_COMPUTED_SIZE, 200.0);
+        media.setMaxSize(Double.MAX_VALUE, 200.0);
         media.getStyleClass().add("media-tint");
 
+        Rectangle clip = new Rectangle();
+        clip.widthProperty().bind(media.widthProperty());
+        clip.heightProperty().bind(media.heightProperty());
+        media.setClip(clip);
+
         ImageView imgView = new ImageView();
-        imgView.setFitHeight(200.0);
+        imgView.setManaged(false);
         imgView.setPreserveRatio(false);
+        imgView.setSmooth(true);
+        imgView.setX(0);
+        imgView.setY(0);
         imgView.fitWidthProperty().bind(media.widthProperty());
+        imgView.fitHeightProperty().bind(media.heightProperty());
         media.getChildren().add(imgView);
-        loadImageIfNeeded(imagePath, imgView);
+        loadImageIfNeeded(imagePath, imgView, gen);
 
         HBox topBadges = new HBox(8.0);
         topBadges.setPickOnBounds(false);
@@ -446,7 +466,7 @@ public class FriendWishesController {
         });
     }
 
-    private void loadImageIfNeeded(String imagePath, ImageView target) {
+    private void loadImageIfNeeded(String imagePath, ImageView target, int gen) {
         if (imagePath == null || imagePath.isBlank()) {
             return;
         }
@@ -456,7 +476,7 @@ public class FriendWishesController {
             return;
         }
         ServerConnection.get().send(Protocol.GET_IMAGE, Map.of("image_path", imagePath), reply -> {
-            if (target.getScene() == null || !reply.isOk()) {
+            if (gen != renderGeneration || target.getScene() == null || !reply.isOk()) {
                 return;
             }
             JsonObject data = safeData(reply.getData());
@@ -469,7 +489,11 @@ public class FriendWishesController {
                 Image img = new Image(new java.io.ByteArrayInputStream(bytes));
                 if (!img.isError()) {
                     IMAGE_CACHE.put(imagePath, img);
-                    target.setImage(img);
+                    Platform.runLater(() -> {
+                        if (gen == renderGeneration && target.getScene() != null) {
+                            target.setImage(img);
+                        }
+                    });
                 }
             } catch (IllegalArgumentException ignored) {
             }
