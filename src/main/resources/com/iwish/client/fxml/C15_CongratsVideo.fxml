@@ -28,12 +28,17 @@
 
     <!--
         VIDEO CARD
+        Width is left + right anchored so the card takes whatever is left of the page:
+        511 at the default 856 x 615 content area, 371 at the smallest 716 x 527 one.
+        rightAnchor 309 = 37 (page right margin) + 248 (side card) + 24 (gap), so the
+        gap and the side card keep their design sizes while this card shrinks.
         The drop shadow lives on a separate background Region that is a SIBLING of the
         content, never an ancestor of the MediaView. An effect on an ancestor of a
         MediaView forces the whole subtree through an offscreen pass, which is a known
         cause of blank video.
     -->
-    <StackPane layoutX="36.0" layoutY="99.0" prefHeight="389.0" prefWidth="511.0" minHeight="389.0" maxHeight="389.0" minWidth="511.0" maxWidth="511.0">
+    <StackPane AnchorPane.leftAnchor="36.0" AnchorPane.rightAnchor="309.0" AnchorPane.topAnchor="99.0"
+               minWidth="300.0" prefWidth="511.0" maxWidth="511.0" minHeight="389.0" prefHeight="389.0" maxHeight="389.0">
 
         <Region style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(30,27,58,0.14), 18, 0, 0, 6);"/>
 
@@ -43,11 +48,11 @@
             </padding>
 
             <!-- Video area: 483 x 293 matches the 990:600 clip, black behind it -->
-            <StackPane fx:id="videoBox" minWidth="483.0" prefWidth="483.0" maxWidth="483.0" minHeight="293.0" prefHeight="293.0" maxHeight="293.0" style="-fx-background-color: #000000;">
+            <StackPane fx:id="videoBox" minWidth="0.0" prefWidth="483.0" maxWidth="Infinity" minHeight="293.0" prefHeight="293.0" maxHeight="293.0" style="-fx-background-color: #000000;">
 
                 <MediaView fx:id="mediaView" fitHeight="293.0" fitWidth="483.0" preserveRatio="true" smooth="true"/>
 
-                <Label text="Congratulations on your gift!" textFill="WHITE" StackPane.alignment="TOP_LEFT" style="-fx-background-color: rgba(38,34,53,0.62); -fx-background-radius: 11; -fx-padding: 3 10 3 10;">
+                <Label text="Congratulations on your gift!" textFill="WHITE" StackPane.alignment="TOP_LEFT" style="-fx-text-fill: #FFFFFF; -fx-background-color: rgba(38,34,53,0.62); -fx-background-radius: 11; -fx-padding: 3 10 3 10;">
                     <StackPane.margin>
                         <javafx.geometry.Insets top="12.0" left="12.0"/>
                     </StackPane.margin>
@@ -90,7 +95,9 @@
         </VBox>
     </StackPane>
 
-    <AnchorPane layoutX="571.0" layoutY="99.0" prefHeight="389.0" prefWidth="248.0" style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(30,27,58,0.14), 18, 0, 0, 6);">
+    <AnchorPane AnchorPane.rightAnchor="37.0" AnchorPane.topAnchor="99.0"
+                minWidth="248.0" prefWidth="248.0" maxWidth="248.0" minHeight="389.0" prefHeight="389.0" maxHeight="389.0"
+                style="-fx-background-color: white; -fx-background-radius: 20; -fx-effect: dropshadow(gaussian, rgba(30,27,58,0.14), 18, 0, 0, 6);">
 
         <Label layoutX="20.0" layoutY="24.0" text="GIFTED BY" textFill="#6B6880">
             <font>
@@ -107,3 +114,4 @@
         <Button fx:id="closeButton" layoutX="20.0" layoutY="327.0" prefHeight="41.0" prefWidth="208.0" text="Close" textFill="#1E1B3A" style="-fx-background-color: white; -fx-border-color: #E2DBD4; -fx-background-radius: 10; -fx-border-radius: 10;"/>
     </AnchorPane>
 </AnchorPane>
+

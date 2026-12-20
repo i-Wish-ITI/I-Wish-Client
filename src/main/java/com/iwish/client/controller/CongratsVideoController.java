@@ -70,6 +70,12 @@ public class CongratsVideoController {
         progressFill.prefWidthProperty().bind(progressBox.widthProperty().multiply(progress));
         progressFill.maxWidthProperty().bind(progressFill.prefWidthProperty());
 
+        // The video area now shrinks with the window, so the MediaView follows its box
+        // instead of staying at its design size. preserveRatio="true" keeps the clip at
+        // 990:600 inside the box and centres it, so the picture never stretches.
+        mediaView.fitWidthProperty().bind(videoBox.widthProperty());
+        mediaView.fitHeightProperty().bind(videoBox.heightProperty());
+
         // One button handler, wired once. It always acts on the current player.
         playPauseButton.setOnAction(event -> togglePlayback());
 
@@ -313,3 +319,4 @@ public class CongratsVideoController {
         disposePlayer();
     }
 }
+
