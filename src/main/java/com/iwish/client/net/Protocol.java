@@ -49,6 +49,7 @@ public final class Protocol {
     public static final String UPDATE_PROFILE = "UPDATE_PROFILE";
     public static final String CHANGE_PASSWORD = "CHANGE_PASSWORD";
     public static final String GET_HOME_SUMMARY = "GET_HOME_SUMMARY";
+    public static final String GET_FEED = "GET_FEED";
     // chats (Mazen)
     public static final String GET_CHATS = "GET_CHATS";
     public static final String GET_CHAT_HISTORY = "GET_CHAT_HISTORY";
