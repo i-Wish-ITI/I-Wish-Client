@@ -69,6 +69,8 @@ public class AlertsController {
         earlierList.getChildren().clear();
         earlierLabel.setVisible(false);
         earlierLabel.setManaged(false);
+        fundedHero.setVisible(false);
+        fundedHero.setManaged(false);
         // A notification that arrives while this screen is open reloads it.
         NotificationToasts.setNotifyListener(this::loadNotifications);
         loadNotifications();
