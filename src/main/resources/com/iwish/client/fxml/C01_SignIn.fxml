@@ -53,6 +53,10 @@
         <Label text="Chip in on gifts your friends really want, and plan the surprise in secret." styleClass="on-dark-muted" wrapText="true" minHeight="-Infinity"/>
     </VBox>
     <VBox styleClass="signin-form" minHeight="0.0" HBox.hgrow="ALWAYS">
+        <HBox fx:id="lostBanner" styleClass="lost-banner" managed="false" visible="false">
+            <Label fx:id="lostText" text="Lost the connection to the server." wrapText="true" minHeight="-Infinity" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+            <Button fx:id="reconnectButton" text="Reconnect" styleClass="btn-ghost, btn-sm" minWidth="-Infinity" onAction="#reconnect"/>
+        </HBox>
         <ScrollPane fitToWidth="true" fitToHeight="true" hbarPolicy="NEVER" minHeight="0.0" VBox.vgrow="ALWAYS">
             <content>
                 <StackPane alignment="CENTER" minHeight="-Infinity">

@@ -16,6 +16,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -39,6 +41,7 @@ public class ChatController {
     @FXML private VBox planList;
     @FXML private Label noPlans;
     @FXML private VBox threadList;
+    @FXML private Label listLoading;
     @FXML private VBox noFriends;
     @FXML private Label noFriendsTitle;
     @FXML private Label noFriendsText;
@@ -51,6 +54,7 @@ public class ChatController {
     @FXML private Label onlineText;
     @FXML private ScrollPane messagesScroll;
     @FXML private VBox messages;
+    @FXML private Label chatNote;
     @FXML private Label sendError;
     @FXML private TextField input;
     @FXML private Button sendButton;
@@ -66,7 +70,7 @@ public class ChatController {
     // The same object is given to the shell, so a reply can tell if this page is still on screen
     private final Consumer<JsonObject> pushHandler = this::onChatMessage;
     private boolean loadingHistory;
-    private boolean sending;
+    private final BooleanProperty sending = new SimpleBooleanProperty();
     // Live messages for the open chat that came while its history was still on the way
     private final List<JsonObject> waiting = new ArrayList<>();
 
@@ -81,7 +85,7 @@ public class ChatController {
         Integer wanted = openNext;
         openNext = null;
         list = new ChatList(planList, noPlans, threadList, GiftChatController::open, id -> select(list.friend(id)));
-        bubbles = new ChatMessages(messages, messagesScroll);
+        bubbles = new ChatMessages(messages, messagesScroll, chatNote);
 
         // The shell gives this page every live chat message while it is on screen
         ShellController shell = Navigator.shell();
@@ -92,12 +96,13 @@ public class ChatController {
         input.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().length() <= MAX_TEXT ? change : null));
         sendButton.disableProperty().bind(Bindings.createBooleanBinding(
-                () -> input.getText().isBlank(), input.textProperty()));
+                () -> sending.get() || input.getText().isBlank(), sending, input.textProperty()));
 
         ServerConnection.get().send(Protocol.GET_CHATS, null, reply -> {
             if (!onScreen()) {
                 return;
             }
+            show(listLoading, false);
             if (!reply.isOk()) {
                 showNoFriends("Can't load your chats", "Check the connection and open Chats again.", false);
                 return;
@@ -154,7 +159,7 @@ public class ChatController {
         input.clear();
         input.setPromptText("Message " + ChatList.firstName(c.name) + "...");
         show(sendError, false);
-        bubbles.clear();
+        bubbles.loading();
         waiting.clear();
         loadingHistory = true;
 
@@ -166,6 +171,7 @@ public class ChatController {
             }
             loadingHistory = false;
             if (!reply.isOk()) {
+                bubbles.clear();
                 showSendError(reply);
                 return;
             }
@@ -185,6 +191,7 @@ public class ChatController {
                 }
             }
             waiting.clear();
+            bubbles.showEmpty("No messages yet. Say hi to " + ChatList.firstName(c.name) + "!");
             bubbles.toBottom();
             input.requestFocus();
         });
@@ -207,16 +214,16 @@ public class ChatController {
     private void send() {
         String text = input.getText().strip();
         ChatList.Row to = list.selected();
-        if (text.isEmpty() || to == null || sending) {
+        if (text.isEmpty() || to == null || sending.get()) {
             return;
         }
-        sending = true;
+        sending.set(true);
         show(sendError, false);
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("friend_id", to.id);
         data.put("text", text);
         ServerConnection.get().send(Protocol.SEND_CHAT, data, reply -> {
-            sending = false;
+            sending.set(false);
             if (!onScreen()) {
                 return; // it was saved or not; the list shows it next time Chats opens
             }

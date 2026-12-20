@@ -15,11 +15,13 @@ import javafx.scene.control.Control;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 
 /**
  * What C01 Sign in and C02 Register have in common: the server address box at the bottom,
- * connecting before the first request, the password eye and the error line.
+ * connecting before the first request, the password eye, the error line and the
+ * banner with Reconnect when the server can't be reached.
  */
 public abstract class AuthForm {
 
@@ -38,13 +40,19 @@ public abstract class AuthForm {
     @FXML protected Label status;
     @FXML protected Label error;
     @FXML protected Button go;
+    @FXML private HBox lostBanner;
+    @FXML private Label lostText;
+    @FXML private Button reconnectButton;
     @FXML protected PasswordField password;
     @FXML protected TextField passwordShown;
     @FXML protected CheckBox showPassword;
 
+    private String goText;
+
     @FXML
     public void initialize() {
         current = this;
+        goText = go.getText();
         // Saved on this PC, the same address is on C01, C02 and C16
         keepAddress(host, port);
 
@@ -65,6 +73,9 @@ public abstract class AuthForm {
     /** Anything the screen itself needs after loading. */
     protected void setUp() {
     }
+
+    /** What the big button says while the server is answering. */
+    protected abstract String busyText();
 
     // ---------- the server box ----------
 
@@ -105,6 +116,8 @@ public abstract class AuthForm {
             onFailed.run();
             return;
         }
+        status.setText("Connecting...");
+        status.getStyleClass().setAll("label", "small", "xbold", "muted");
         Task<Void> task = new Task<>() {
             @Override
             protected Void call() throws IOException {
@@ -149,15 +162,39 @@ public abstract class AuthForm {
         dot.getStyleClass().setAll("status-dot", ok ? "dot-ok" : "dot-bad");
         status.setText(ok ? "Connected" : "Not connected");
         status.getStyleClass().setAll("label", "small", "xbold", ok ? "text-mint" : "text-coral");
+        // Back by itself: the banner still says what happened, but there is nothing to reconnect
+        reconnectButton.setVisible(!ok);
+    }
+
+    // ---------- the banner ----------
+
+    /** Shows why there is no server, with the Reconnect button. Null hides it. */
+    private void showBanner(String why) {
+        lostText.setText(why);
+        reconnectButton.setVisible(true);
+        lostBanner.setManaged(why != null);
+        lostBanner.setVisible(why != null);
+    }
+
+    @FXML
+    private void reconnect() {
+        reconnectButton.setDisable(true);
+        connect(() -> {
+            reconnectButton.setDisable(false);
+            showStatus(true);
+            showBanner(null);
+        }, () -> {
+            reconnectButton.setDisable(false);
+            showBanner("Still can't reach the server. Check the address below.");
+        });
     }
 
     /** Called by the app when the server goes away while this form is open. */
     public static void connectionLost(String why) {
         if (current != null) {
             current.showStatus(false);
-            if (why != null) {
-                current.showError(why);
-            }
+            current.clearErrors(); // the banner says it
+            current.showBanner(why);
         }
     }
 
@@ -173,18 +210,20 @@ public abstract class AuthForm {
         busy(true);
         connect(() -> {
             showStatus(true);
+            showBanner(null);
             ServerConnection.get().send(type, data, reply -> {
                 busy(false);
                 onReply.accept(reply);
             });
         }, () -> {
             busy(false);
-            showError("Can't reach the server. Check the address below and try again.");
+            showBanner("Can't reach the server. Check the address below and try again.");
         });
     }
 
     private void busy(boolean on) {
         go.setDisable(on);
+        go.setText(on ? busyText() : goText);
         host.setDisable(on);
         port.setDisable(on);
     }
