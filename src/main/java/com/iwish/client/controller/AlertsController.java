@@ -45,7 +45,6 @@ public class AlertsController {
 
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm");
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("d MMM");
-    private static boolean opened = false;
 
     @FXML private VBox noticeList;
     @FXML private VBox earlierList;
@@ -75,7 +74,6 @@ public class AlertsController {
         // A notification that arrives while this screen is open reloads it.
         NotificationToasts.setNotifyListener(this::loadNotifications);
         loadNotifications();
-        if (!opened) { opened = true; javafx.application.Platform.runLater(() -> GiftVideo.open(1, null)); }
     }
 
     // ---------------------------------------------------------------- loading

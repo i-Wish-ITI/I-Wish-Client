@@ -287,7 +287,6 @@ public class CongratsVideoController {
     }
 
     private void showError(String message) {
-        System.out.println("C15 " + message);
         subtitleLabel.setText(message);
     }
 
