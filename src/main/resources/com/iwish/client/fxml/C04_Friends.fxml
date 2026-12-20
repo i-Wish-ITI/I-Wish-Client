@@ -107,9 +107,11 @@
                                     <Label fx:id="wishCountChip" text="" styleClass="chip, chip-lilac"
                                            visible="false" managed="false"/>
                                 </HBox>
-                                <HBox spacing="10.0" alignment="CENTER_LEFT">
-                                    <Button fx:id="messageBtn" text="Message" styleClass="btn-ghost, btn-sm"
-                                            onAction="#messageFriend">
+                                <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                    <Button fx:id="messageBtn" text="Message"
+                                        minWidth="-Infinity"
+                                        styleClass="btn-ghost, btn-sm, btn-compact"
+                                        onAction="#messageFriend">
                                         <graphic>
                                             <StackPane styleClass="i16" mouseTransparent="true">
                                                 <Group>
@@ -119,8 +121,10 @@
                                             </StackPane>
                                         </graphic>
                                     </Button>
-                                    <Button fx:id="secretPlansBtn" text="Secret plans" styleClass="btn-gold, btn-sm"
-                                            onAction="#openSecretPlans">
+                                    <Button fx:id="secretPlansBtn" text="Secret plans"
+                                        minWidth="-Infinity"
+                                        styleClass="btn-gold, btn-sm, btn-compact"
+                                        onAction="#openSecretPlans">
                                         <graphic>
                                             <StackPane styleClass="i16" mouseTransparent="true">
                                                 <Group>
@@ -183,9 +187,11 @@
                          </HBox>
                      </StackPane>
                         <VBox styleClass="card-body" spacing="10.0">
-                            <HBox alignment="CENTER_LEFT">
-                                <Label fx:id="featuredTitle" text="" styleClass="h3" HBox.hgrow="ALWAYS"/>
-                                <Label fx:id="featuredPrice" text="" styleClass="price"/>
+                            <HBox alignment="CENTER_LEFT" spacing="12.0">
+                                <Label fx:id="featuredTitle" text="" styleClass="h3"
+                                       wrapText="true" minWidth="0.0" HBox.hgrow="ALWAYS"/>
+                                <Label fx:id="featuredPrice" text="" styleClass="price"
+                                    minWidth="-Infinity"/>
                             </HBox>
                             <StackPane styleClass="track" prefHeight="8.0" maxHeight="8.0">
                                 <Region fx:id="featuredProgressFill" styleClass="fill-mint"

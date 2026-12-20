@@ -10,6 +10,7 @@ import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Avatars;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
@@ -125,9 +126,7 @@ public class FriendWishesController {
                         continue;
                     }
 
-                    FriendSummary f = Protocol.GSON.fromJson(
-                            el, FriendSummary.class
-                    );
+                    FriendSummary f = Protocol.GSON.fromJson(el, FriendSummary.class);
 
                     if (targetFriendId != null && f.id == targetFriendId) {
                         friend = f;
@@ -153,9 +152,8 @@ public class FriendWishesController {
 
             privacyNote.setText(
                     "Your friend never sees who chipped in or the secret chats. "
-                    + "Fully funded wishes take no more money."
+                            + "Fully funded wishes take no more money."
             );
-
             return;
         }
 
@@ -168,8 +166,8 @@ public class FriendWishesController {
 
         privacyNote.setText(
                 firstName(friend.fullName)
-                + " never sees who chipped in or the secret chats. "
-                + "Fully funded wishes take no more money."
+                        + " never sees who chipped in or the secret chats. "
+                        + "Fully funded wishes take no more money."
         );
 
         String bday = formatBirthdayChip(friend.birthday);
@@ -253,7 +251,7 @@ public class FriendWishesController {
 
                         Navigator.shell().setSubtitle(
                                 bdayPart + items.size()
-                                + " wishes, " + openCount + " still open"
+                                        + " wishes, " + openCount + " still open"
                         );
                     }
 
@@ -286,15 +284,16 @@ public class FriendWishesController {
         String name = getString(wish, "name", "Wish");
         String category = getString(wish, "category", "Wish");
         String imagePath = getString(wish, "image_path", "");
+        String noteText = getString(wish, "note", "");
         String status = getString(wish, "status", STATUS_OPEN);
         double price = getDouble(wish, "price", 0);
         double collected = getDouble(wish, "collected", 0);
         int percent = getInt(
-            wish,
-            "percent",
-            price > 0
-                ? (int) Math.round(collected * 100.0 / price)
-                : 0
+                wish,
+                "percent",
+                price > 0
+                        ? (int) Math.round(collected * 100.0 / price)
+                        : 0
         );
 
         percent = Math.max(0, Math.min(100, percent));
@@ -349,14 +348,16 @@ public class FriendWishesController {
         VBox body = new VBox(10.0);
         body.getStyleClass().add("card-body");
 
-        HBox titleRow = new HBox(8.0);
+        HBox titleRow = new HBox(12.0);
         titleRow.setAlignment(Pos.CENTER_LEFT);
         Label titleLbl = new Label(name);
         titleLbl.getStyleClass().add("h3");
         titleLbl.setWrapText(true);
+        titleLbl.setMinWidth(0.0);
         HBox.setHgrow(titleLbl, Priority.ALWAYS);
         Label priceLbl = new Label("EGP " + formatMoney(price));
         priceLbl.getStyleClass().add("price");
+        priceLbl.setMinWidth(Region.USE_PREF_SIZE);
         titleRow.getChildren().addAll(titleLbl, priceLbl);
 
         StackPane track = new StackPane();
@@ -367,6 +368,7 @@ public class FriendWishesController {
         fill.getStyleClass().add(funded ? "fill-gold" : "fill-mint");
         double ratio = Math.max(0.0, Math.min(1.0, percent / 100.0));
         fill.prefWidthProperty().bind(track.widthProperty().multiply(ratio));
+        fill.maxWidthProperty().bind(track.widthProperty().multiply(ratio));
         StackPane.setAlignment(fill, Pos.CENTER_LEFT);
         track.getChildren().add(fill);
 
@@ -390,7 +392,23 @@ public class FriendWishesController {
         HBox.setHgrow(chipInBtn, Priority.ALWAYS);
         chipInBtn.setOnAction(e -> {
             selectedWishId = wishId;
-            Navigator.show(Screen.C11_CONTRIBUTE);
+            String ownerName = friend != null && friend.fullName != null && !friend.fullName.isBlank()
+                    ? friend.fullName
+                    : "your friend";
+            ContributeController dialog = ContributeController.show(
+                    wishId,
+                    ownerName,
+                    name,
+                    BigDecimal.valueOf(price),
+                    BigDecimal.valueOf(collected),
+                    Screen.C10_FRIENDWISHES
+            );
+            if (dialog != null) {
+                dialog.setItemDetails(category, imagePath);
+                if (!noteText.isBlank()) {
+                    dialog.setNote(noteText);
+                }
+            }
         });
 
         Button secretBtn = new Button();
@@ -424,7 +442,7 @@ public class FriendWishesController {
                 return;
             }
             dismissError();
-            Navigator.show(Screen.C13_GIFTCHAT);
+            GiftChatController.open(wishId);
         });
     }
 
@@ -439,9 +457,6 @@ public class FriendWishesController {
         }
         ServerConnection.get().send(Protocol.GET_IMAGE, Map.of("image_path", imagePath), reply -> {
             if (target.getScene() == null || !reply.isOk()) {
-                return;
-            }
-            if (!reply.isOk()) {
                 return;
             }
             JsonObject data = safeData(reply.getData());
@@ -487,7 +502,11 @@ public class FriendWishesController {
 
     @FXML
     private void openChat() {
-        Navigator.show(Screen.C12_CHAT);
+        if (targetFriendId != null) {
+            ChatController.open(targetFriendId);
+        } else {
+            Navigator.show(Screen.C12_CHAT);
+        }
     }
 
     @FXML

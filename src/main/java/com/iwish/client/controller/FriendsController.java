@@ -10,9 +10,13 @@ import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Avatars;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
+import java.io.ByteArrayInputStream;
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
+import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
@@ -24,16 +28,13 @@ import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
-import javafx.scene.image.Image;
-import javafx.scene.image.ImageView;
-import java.io.ByteArrayInputStream;
-import java.util.Base64;
-import java.util.HashMap;
 
 public class FriendsController {
 
@@ -69,6 +70,7 @@ public class FriendsController {
     @FXML private Label featuredProgressText;
     @FXML private Label featuredContributorsText;
     @FXML private Button chipInBtn;
+    @FXML private Button featuredGiftChatBtn;
 
     @FXML private VBox noWishesCard;
     @FXML private StackPane featuredMedia;
@@ -140,13 +142,7 @@ public class FriendsController {
     }
 
     private void loadFriends() {
-        ServerConnection.get().send(Protocol.GET_FRIENDS, null, reply -> {
-
-        System.out.println("GET_FRIENDS OK: " + reply.isOk());
-        System.out.println("GET_FRIENDS CODE: " + reply.getCode());
-        System.out.println("GET_FRIENDS DATA: " + reply.getData());
-
-        runOnFx(() -> {
+        ServerConnection.get().send(Protocol.GET_FRIENDS, null, reply -> runOnFx(() -> {
             if (!reply.isOk()) {
                 showError(reply.getCode(), reply.getData());
                 return;
@@ -168,8 +164,7 @@ public class FriendsController {
             renderFriendsList();
             renderSelectedFriend();
             updateHeaderAndBadges();
-        });
-    });
+        }));
     }
 
     private void updateHeaderAndBadges() {
@@ -235,6 +230,7 @@ public class FriendsController {
         if (!hasFriend) {
             friendName.setText("No friend selected");
             wishListTitle.setText("Wish list");
+            featuredWish = null;
             featuredWishCard.setVisible(false);
             featuredWishCard.setManaged(false);
             noWishesCard.setVisible(false);
@@ -297,7 +293,7 @@ public class FriendsController {
         featuredWishCard.setManaged(true);
         noWishesCard.setVisible(false);
         noWishesCard.setManaged(false);
-        
+
         String imagePath = getString(wish, "image_path", "");
         loadFeaturedImage(imagePath);
 
@@ -306,6 +302,7 @@ public class FriendsController {
         double price = getDouble(wish, "price", 0);
         double collected = getDouble(wish, "collected", 0);
         int percent = getInt(wish, "percent", price > 0 ? (int) Math.round(collected * 100.0 / price) : 0);
+        percent = Math.max(0, Math.min(100, percent));
         double remaining = Math.max(0, price - collected);
 
         int contributors = 0;
@@ -321,19 +318,22 @@ public class FriendsController {
 
         double ratio = Math.max(0.0, Math.min(1.0, percent / 100.0));
         featuredProgressFill.prefWidthProperty().unbind();
-        if (featuredProgressFill.getParent() instanceof Region) {
-            Region track = (Region) featuredProgressFill.getParent();
+        featuredProgressFill.maxWidthProperty().unbind();
+        if (featuredProgressFill.getParent() instanceof Region track) {
             featuredProgressFill.prefWidthProperty().bind(track.widthProperty().multiply(ratio));
+            featuredProgressFill.maxWidthProperty().bind(track.widthProperty().multiply(ratio));
         } else {
             featuredProgressFill.parentProperty().addListener((obs, oldP, newP) -> {
-                if (newP instanceof Region) {
+                if (newP instanceof Region track) {
                     featuredProgressFill.prefWidthProperty().unbind();
-                    featuredProgressFill.prefWidthProperty().bind(((Region) newP).widthProperty().multiply(ratio));
+                    featuredProgressFill.maxWidthProperty().unbind();
+                    featuredProgressFill.prefWidthProperty().bind(track.widthProperty().multiply(ratio));
+                    featuredProgressFill.maxWidthProperty().bind(track.widthProperty().multiply(ratio));
                 }
             });
         }
     }
-    
+
     private void loadFeaturedImage(String imagePath) {
         featuredImage.setImage(null);
 
@@ -341,7 +341,6 @@ public class FriendsController {
             return;
         }
 
-        // Check cache first.
         Image cached = IMAGE_CACHE.get(imagePath);
         if (cached != null) {
             featuredImage.setImage(cached);
@@ -349,49 +348,35 @@ public class FriendsController {
         }
 
         ServerConnection.get().send(
-            Protocol.GET_IMAGE,
-            Map.of("image_path", imagePath),
-            reply -> runOnFx(() -> {
-
-                // Ignore responses for a different selected wish.
-                if (featuredWish == null ||
-                    !imagePath.equals(getString(featuredWish, "image_path", ""))) {
-                    return;
-                }
-
-                if (!reply.isOk()) {
-                    System.out.println("Failed to load featured image: "
-                            + reply.getCode());
-                    return;
-                }
-
-                JsonObject data = safeData(reply.getData());
-                String base64 = getString(data, "bytes", "");
-
-                if (base64.isBlank()) {
-                    return;
-                }
-
-                try {
-                    byte[] bytes = Base64.getDecoder().decode(base64);
-
-                    Image image = new Image(
-                        new ByteArrayInputStream(bytes)
-                    );
-
-                    if (!image.isError()) {
-                        IMAGE_CACHE.put(imagePath, image);
-                        featuredImage.setImage(image);
-                    } else {
-                        System.out.println("Image loading error: "
-                                + image.getException());
+                Protocol.GET_IMAGE,
+                Map.of("image_path", imagePath),
+                reply -> runOnFx(() -> {
+                    if (featuredWish == null
+                            || !imagePath.equals(getString(featuredWish, "image_path", ""))) {
+                        return;
                     }
 
-                } catch (IllegalArgumentException e) {
-                    System.out.println("Invalid Base64 image data: "
-                            + e.getMessage());
-                }
-            })
+                    if (!reply.isOk()) {
+                        return;
+                    }
+
+                    JsonObject data = safeData(reply.getData());
+                    String base64 = getString(data, "bytes", "");
+
+                    if (base64.isBlank()) {
+                        return;
+                    }
+
+                    try {
+                        byte[] bytes = Base64.getDecoder().decode(base64);
+                        Image image = new Image(new ByteArrayInputStream(bytes));
+                        if (!image.isError()) {
+                            IMAGE_CACHE.put(imagePath, image);
+                            featuredImage.setImage(image);
+                        }
+                    } catch (IllegalArgumentException ignored) {
+                    }
+                })
         );
     }
 
@@ -445,12 +430,41 @@ public class FriendsController {
 
     @FXML
     private void messageFriend() {
-        Navigator.show(Screen.C12_CHAT);
+        FriendSummary f = selectedFriendId == null ? null : findFriend(selectedFriendId);
+        if (f != null) {
+            ChatController.open(f.id);
+        } else {
+            Navigator.show(Screen.C12_CHAT);
+        }
     }
 
     @FXML
     private void openSecretPlans() {
+        if (featuredWish != null && featuredWish.has("id") && !featuredWish.get("id").isJsonNull()) {
+            int wishId = getInt(featuredWish, "id", 0);
+            if (wishId > 0) {
+                joinAndOpenGiftChat(wishId, secretPlansBtn);
+                return;
+            }
+        }
         Navigator.show(Screen.C13_GIFTCHAT);
+    }
+
+    private void joinAndOpenGiftChat(int wishId, Button btn) {
+        if (btn != null) {
+            btn.setDisable(true);
+        }
+        ServerConnection.get().send(Protocol.JOIN_GIFT_CHAT, Map.of("wish_id", wishId), reply -> runOnFx(() -> {
+            if (btn != null) {
+                btn.setDisable(false);
+            }
+            if (!reply.isOk()) {
+                showError(reply.getCode(), reply.getData());
+                return;
+            }
+            dismissError();
+            GiftChatController.open(wishId);
+        }));
     }
 
     @FXML
@@ -464,7 +478,36 @@ public class FriendsController {
 
     @FXML
     private void chipInFeatured() {
-        Navigator.show(Screen.C11_CONTRIBUTE);
+        if (featuredWish == null) {
+            Navigator.show(Screen.C11_CONTRIBUTE);
+            return;
+        }
+        FriendSummary f = selectedFriendId == null ? null : findFriend(selectedFriendId);
+        String ownerName = f != null && f.fullName != null && !f.fullName.isBlank()
+                ? f.fullName
+                : "your friend";
+        int wishId = getInt(featuredWish, "id", 0);
+        String itemName = getString(featuredWish, "name", "Wish");
+        String category = getString(featuredWish, "category", "");
+        String imagePath = getString(featuredWish, "image_path", "");
+        String noteText = getString(featuredWish, "note", "");
+        double price = getDouble(featuredWish, "price", 0);
+        double collected = getDouble(featuredWish, "collected", 0);
+
+        ContributeController dialog = ContributeController.show(
+                wishId,
+                ownerName,
+                itemName,
+                BigDecimal.valueOf(price),
+                BigDecimal.valueOf(collected),
+                Screen.C04_FRIENDS
+        );
+        if (dialog != null) {
+            dialog.setItemDetails(category, imagePath);
+            if (!noteText.isBlank()) {
+                dialog.setNote(noteText);
+            }
+        }
     }
 
     @FXML
@@ -476,6 +519,7 @@ public class FriendsController {
     private void showError(String code, JsonObject data) {
         String text = switch (code == null ? "" : code) {
             case Protocol.NOT_FRIENDS -> "You are no longer friends with this user.";
+            case Protocol.NOT_MEMBER -> "You can't join this secret gift chat.";
             case ServerConnection.NO_CONNECTION -> "Connection lost. Please check the server connection.";
             case ServerConnection.TIMEOUT -> "The server took too long to respond.";
             default -> "Action failed (" + (code == null ? Protocol.SERVER_ERROR : code) + ").";
