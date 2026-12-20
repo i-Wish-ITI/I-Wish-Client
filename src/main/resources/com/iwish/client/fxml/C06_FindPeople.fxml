@@ -1,5 +1,92 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<StackPane styleClass="iw, scrim" prefWidth="856.0" prefHeight="615.0"
+           stylesheets="@../css/theme.css"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.iwish.client.controller.FindPeopleController"
+           onMouseClicked="#backdropClicked">
+    <VBox styleClass="dialog" maxWidth="620.0" prefWidth="580.0" maxHeight="540.0" onMouseClicked="#consumeClick">
+        <!-- Dialog header -->
+        <HBox alignment="TOP_LEFT" spacing="12.0">
+            <padding>
+                <Insets top="26.0" right="24.0" bottom="14.0" left="26.0"/>
+            </padding>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                <Label text="Add a friend" styleClass="h1"/>
+                <Label text="Search by name or email. They get a request to accept." styleClass="muted"/>
+            </VBox>
+            <Button styleClass="btn-ghost, btn-icon, btn-sm" onAction="#closeDialog">
+                <graphic>
+                    <StackPane styleClass="i16" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M18 6l-12 12 M6 6l12 12"
+                                     scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+        </HBox>
+
+        <!-- Search input + error banner + results -->
+        <VBox spacing="14.0" VBox.vgrow="ALWAYS" minHeight="0.0">
+            <padding>
+                <Insets top="4.0" right="26.0" bottom="16.0" left="26.0"/>
+            </padding>
+
+            <StackPane>
+                <TextField fx:id="searchField" promptText="Search by name or email"
+                           styleClass="search-field" onKeyReleased="#onQueryChanged" onAction="#runSearch"/>
+                <HBox alignment="CENTER_LEFT" mouseTransparent="true" pickOnBounds="false">
+                    <padding>
+                        <Insets left="14.0"/>
+                    </padding>
+                    <StackPane styleClass="i18" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6"
+                                     scaleX="0.75" scaleY="0.75" styleClass="ico, muted-ico"/>
+                        </Group>
+                    </StackPane>
+                </HBox>
+            </StackPane>
+
+            <HBox fx:id="errorBanner" styleClass="notice-bar" visible="false" managed="false">
+                <Label fx:id="errorLabel" text="" wrapText="true" HBox.hgrow="ALWAYS"/>
+                <Button text="Dismiss" styleClass="btn-ghost, btn-sm" onAction="#dismissError"/>
+            </HBox>
+
+            <Label fx:id="resultsHeader" text="RESULTS" styleClass="overline"/>
+
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" minHeight="180.0">
+                <content>
+                    <VBox fx:id="resultsList" spacing="8.0"/>
+                </content>
+            </ScrollPane>
+
+            <VBox fx:id="stateCard" styleClass="card, empty-card" visible="false" managed="false">
+                <Label fx:id="stateTitle" text="Type at least 2 letters" styleClass="h3"/>
+                <Label fx:id="stateSubtitle" text="Search by name or email to find people on i-Wish."
+                       styleClass="muted, small"/>
+            </VBox>
+        </VBox>
+
+        <!-- Dialog footer -->
+        <HBox styleClass="dialog-footer" alignment="CENTER_LEFT">
+            <Label fx:id="sentCounter" text="" styleClass="muted, small"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Button text="Done" styleClass="btn-primary" onAction="#closeDialog"/>
+        </HBox>
+    </VBox>
+</StackPane>
