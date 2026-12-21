@@ -6,9 +6,13 @@
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.shape.SVGPath?>
@@ -64,9 +68,65 @@
                     </ImageView>
                 </StackPane>
             </HBox>
+            <HBox spacing="16.0">
+                <HBox styleClass="card, stat-card" alignment="CENTER_LEFT" spacing="14.0" minWidth="0.0" prefWidth="200.0" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+                    <StackPane styleClass="tile, tile-48, tile-coral">
+                        <StackPane styleClass="i22" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M12 8l0 13 M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7 M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" scaleX="0.9167" scaleY="0.9167" styleClass="ico, coral-ico"/>
+                            </Group>
+                        </StackPane>
+                    </StackPane>
+                    <VBox spacing="2.0" minWidth="0.0">
+                        <Label fx:id="statPledged" text="-" styleClass="stat-value" minWidth="0.0"/>
+                        <Label text="You've chipped in" styleClass="muted, small, bold" wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                </HBox>
+                <HBox styleClass="card, stat-card" alignment="CENTER_LEFT" spacing="14.0" minWidth="0.0" prefWidth="200.0" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+                    <StackPane styleClass="tile, tile-48, tile-mint">
+                        <StackPane styleClass="i22" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M3 17l6 -6l4 4l8 -8 M14 7l7 0l0 7" scaleX="0.9167" scaleY="0.9167" styleClass="ico, mint-ico"/>
+                            </Group>
+                        </StackPane>
+                    </StackPane>
+                    <VBox spacing="2.0" minWidth="0.0">
+                        <Label fx:id="statFunded" text="-" styleClass="stat-value" minWidth="0.0"/>
+                        <Label text="Your wishes funded" styleClass="muted, small, bold" wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                </HBox>
+                <HBox styleClass="card, stat-card" alignment="CENTER_LEFT" spacing="14.0" minWidth="0.0" prefWidth="200.0" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+                    <StackPane styleClass="tile, tile-48, tile-gold">
+                        <StackPane styleClass="i22" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M3 20h18v-8a3 3 0 0 0 -3 -3h-12a3 3 0 0 0 -3 3v8z M3 15c1.5 0 2 -1.5 3 -1.5s1.5 1.5 3 1.5s1.5 -1.5 3 -1.5s1.5 1.5 3 1.5s1.5 -1.5 3 -1.5s1.5 1.5 3 1.5 M12 4v3" scaleX="0.9167" scaleY="0.9167" styleClass="ico, gold-ico"/>
+                            </Group>
+                        </StackPane>
+                    </StackPane>
+                    <VBox spacing="2.0" minWidth="0.0">
+                        <Label fx:id="statBirthdays" text="-" styleClass="stat-value" minWidth="0.0"/>
+                        <Label text="Birthdays this month" styleClass="muted, small, bold" wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                </HBox>
+            </HBox>
             <VBox spacing="16.0">
-                <Label text="Friends' wishes" styleClass="h2"/>
-                <VBox fx:id="feedEmpty" styleClass="card, empty-card" maxWidth="1.7976931348623157E308">
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <Label text="Friends' wishes" styleClass="h2" minWidth="-Infinity"/>
+                    <Label fx:id="feedCount" styleClass="muted, bold" minWidth="-Infinity"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <HBox fx:id="filters" alignment="CENTER_LEFT" spacing="8.0">
+                        <fx:define>
+                            <ToggleGroup fx:id="filterGroup"/>
+                        </fx:define>
+                        <ToggleButton fx:id="filterAll" text="All" styleClass="filter-chip" toggleGroup="$filterGroup" selected="true" minWidth="-Infinity" onAction="#filter"/>
+                        <ToggleButton fx:id="filterAlmost" text="Almost there" styleClass="filter-chip" toggleGroup="$filterGroup" minWidth="-Infinity" onAction="#filter"/>
+                        <ToggleButton fx:id="filterBirthdays" text="Birthdays soon" styleClass="filter-chip" toggleGroup="$filterGroup" minWidth="-Infinity" onAction="#filter"/>
+                        <ToggleButton fx:id="filterFunded" text="Fully funded" styleClass="filter-chip" toggleGroup="$filterGroup" minWidth="-Infinity" onAction="#filter"/>
+                    </HBox>
+                </HBox>
+                <Label fx:id="feedNote" text="Loading your friends' wishes..." styleClass="muted" wrapText="true" minHeight="-Infinity" visible="false" managed="false"/>
+                <GridPane fx:id="feedGrid" hgap="20.0" vgap="20.0"/>
+                <VBox fx:id="feedEmpty" visible="false" managed="false" styleClass="card, empty-card" maxWidth="1.7976931348623157E308">
                     <StackPane styleClass="tile, tile-48, tile-coral">
                         <StackPane styleClass="i22" mouseTransparent="true">
                             <Group>
@@ -75,7 +135,7 @@
                         </StackPane>
                     </StackPane>
                     <Label text="No wishes to show yet" styleClass="h2"/>
-                    <Label text="When your friends add wishes, the open ones show up here." styleClass="muted" wrapText="true" minHeight="-Infinity"/>
+                    <Label text="When your friends add wishes, they show up here." styleClass="muted" wrapText="true" minHeight="-Infinity"/>
                     <Button text="Find friends" styleClass="btn-primary" minWidth="-Infinity" onAction="#findPeople"/>
                 </VBox>
             </VBox>
