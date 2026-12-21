@@ -249,6 +249,8 @@
 .segment { -fx-background-color: transparent; -fx-background-radius: 10px; -fx-min-height: 38px; -fx-pref-height: 38px; -fx-padding: 0 16px; -fx-text-fill: muted; -fx-font-family: "Manrope ExtraBold"; -fx-font-size: 13.5px; -fx-cursor: hand; }
 .segment:hover { -fx-text-fill: ink; }
 .segment:selected { -fx-background-color: surface; -fx-text-fill: ink; -fx-effect: dropshadow(gaussian, rgba(30,27,58,0.10), 6, 0, 0, 1); }
+.segmented-sm { -fx-background-radius: 11px; -fx-padding: 3px; -fx-spacing: 2px; }
+.segmented-sm .segment { -fx-min-height: 30px; -fx-pref-height: 30px; -fx-padding: 0 10px; -fx-font-size: 12px; -fx-background-radius: 8px; }
 
 /* ---------- Progress ---------- */
 .track { -fx-background-color: track; -fx-background-radius: 6px; }
