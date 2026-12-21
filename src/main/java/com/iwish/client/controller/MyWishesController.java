@@ -141,7 +141,9 @@ public class MyWishesController {
         for (JsonObject wish : wishes) {
             wishGrid.getChildren().add(buildWishCard(wish, gen));
         }
-        wishGrid.getChildren().add(buildAddTile());
+        if (!wishes.isEmpty()) {
+            wishGrid.getChildren().add(buildAddTile()); // the empty card has its own button
+        }
     }
 
     private VBox buildWishCard(JsonObject wish, int gen) {
