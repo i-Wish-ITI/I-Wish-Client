@@ -51,7 +51,7 @@
 
             <!-- Search + category filter chips -->
             <HBox spacing="8.0" alignment="CENTER_LEFT">
-                <StackPane minWidth="210.0" prefWidth="250.0" HBox.hgrow="SOMETIMES">
+                <StackPane minWidth="140.0" prefWidth="250.0" HBox.hgrow="SOMETIMES">
                     <TextField fx:id="searchField" promptText="Search the catalog"
                                styleClass="search-field" onKeyReleased="#onSearchChanged"/>
                     <HBox alignment="CENTER_LEFT" mouseTransparent="true" pickOnBounds="false">
@@ -70,18 +70,18 @@
                 <fx:define>
                     <ToggleGroup fx:id="categoryGroup"/>
                 </fx:define>
-                <ToggleButton fx:id="chipAll" text="All" styleClass="filter-chip"
+                <ToggleButton fx:id="chipAll" text="All" styleClass="filter-chip" minWidth="-Infinity"
                               toggleGroup="$categoryGroup" selected="true" userData=""/>
-                <ToggleButton fx:id="chipTech" text="Tech" styleClass="filter-chip"
+                <ToggleButton fx:id="chipTech" text="Tech" styleClass="filter-chip" minWidth="-Infinity"
                               toggleGroup="$categoryGroup" userData="Tech"/>
-                <ToggleButton fx:id="chipHome" text="Home" styleClass="filter-chip"
+                <ToggleButton fx:id="chipHome" text="Home" styleClass="filter-chip" minWidth="-Infinity"
                               toggleGroup="$categoryGroup" userData="Home"/>
-                <ToggleButton fx:id="chipBooks" text="Books" styleClass="filter-chip"
+                <ToggleButton fx:id="chipBooks" text="Books" styleClass="filter-chip" minWidth="-Infinity"
                               toggleGroup="$categoryGroup" userData="Books"/>
-                <ToggleButton fx:id="chipFashion" text="Fashion" styleClass="filter-chip"
+                <ToggleButton fx:id="chipFashion" text="Fashion" styleClass="filter-chip" minWidth="-Infinity"
                               toggleGroup="$categoryGroup" userData="Fashion"/>
-                <ToggleButton fx:id="chipBeauty" text="Beauty" styleClass="filter-chip"
-                              toggleGroup="$categoryGroup" userData="Beauty"/>
+                <ToggleButton fx:id="chipOther" text="Other" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" userData="Other"/>
             </HBox>
 
             <!-- Catalog tiles -->
