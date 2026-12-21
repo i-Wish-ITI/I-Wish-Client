@@ -15,7 +15,6 @@ import javafx.scene.Cursor;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.control.Tooltip;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
@@ -167,7 +166,7 @@ public class AlertsController {
 
         HBox row;
         if ("FRIEND_REQUEST".equals(type)) {
-            HBox actions = new HBox(8, acceptButton(), declineButton(), openButton());
+            HBox actions = new HBox(8, openButton());
             actions.setAlignment(javafx.geometry.Pos.CENTER);
             row = new HBox(tile, texts, actions, right);
         } else {
@@ -183,32 +182,16 @@ public class AlertsController {
     }
 
     /**
-     * The three buttons the friend-request row shows in the design.
+     * The one button a friend-request row has.
      *
-     * They stay disabled until the friend requests handler is registered on the
-     * server: the notification only carries the sender's name, not their id, so
-     * there is nothing to send ACCEPT_REQUEST with yet. Once that handler is on
-     * develop these read the request id from GET_REQUESTS and become live.
+     * It opens C05, where the request is answered: the alert itself does not carry the
+     * request id, and a sender's name is not unique, so the row cannot say which request
+     * Accept or Decline would act on.
      */
-    private static Button acceptButton() {
-        return pendingButton("Accept", "btn-mint, btn-sm");
-    }
-
-    private static Button declineButton() {
-        return pendingButton("Decline", "btn-ghost, btn-sm");
-    }
-
     private static Button openButton() {
-        return pendingButton("Open", "btn-gold, btn-sm");
-    }
-
-    private static Button pendingButton(String text, String styleClasses) {
-        Button button = new Button(text);
-        for (String styleClass : styleClasses.split(",\\s*")) {
-            button.getStyleClass().add(styleClass);
-        }
-        button.setDisable(true);
-        button.setTooltip(new Tooltip("Available once friend requests are wired"));
+        Button button = new Button("Open");
+        button.getStyleClass().addAll("btn-gold", "btn-sm");
+        button.setOnAction(event -> Navigator.show(Screen.C05_FRIENDREQUESTS));
         return button;
     }
 
