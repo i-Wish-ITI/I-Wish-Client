@@ -1,5 +1,61 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<StackPane styleClass="iw, scrim" alignment="CENTER" prefWidth="856.0" prefHeight="615.0"
+           stylesheets="@../css/theme.css"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.iwish.client.controller.DeleteWishController">
+    <VBox styleClass="dialog" maxWidth="540.0" prefWidth="500.0"
+          prefHeight="-1.0" maxHeight="-Infinity" spacing="18.0" StackPane.alignment="CENTER">
+        <padding>
+            <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+        </padding>
+
+        <!-- Trash icon tile + heading + warning copy -->
+        <HBox spacing="16.0" alignment="TOP_LEFT">
+            <StackPane styleClass="tile, tile-48, tile-coral">
+                <StackPane styleClass="i20" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M4 7l16 0 M10 11l0 6 M14 11l0 6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"
+                                 scaleX="0.8333" scaleY="0.8333" styleClass="ico, coral-ico"/>
+                    </Group>
+                </StackPane>
+            </StackPane>
+
+            <VBox spacing="6.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                <Label fx:id="headingLabel" text="Delete this wish?" styleClass="h2" wrapText="true"/>
+                <Label text="It leaves your wish list and friends can't chip in for it any more. Wishes that already have gifts can't be deleted."
+                       styleClass="muted, small" wrapText="true"/>
+                <Label fx:id="errorLabel" text="" styleClass="error-text"
+                       wrapText="true" visible="false" managed="false"/>
+            </VBox>
+        </HBox>
+
+        <!-- Action buttons -->
+        <HBox spacing="10.0" alignment="CENTER_RIGHT">
+            <padding>
+                <Insets top="4.0" right="0.0" bottom="0.0" left="64.0"/>
+            </padding>
+            <Button fx:id="cancelButton" text="Cancel" styleClass="btn-ghost" onAction="#onCancel"/>
+            <Button fx:id="keepButton" text="OK, keep it" styleClass="btn-ghost" onAction="#onCancel"/>
+            <Button fx:id="confirmButton" text="Yes, delete" styleClass="btn-danger" onAction="#onConfirmDelete">
+                <graphic>
+                    <StackPane styleClass="i16" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M4 7l16 0 M10 11l0 6 M14 11l0 6 M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12 M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3"
+                                     scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+        </HBox>
+    </VBox>
+</StackPane>
