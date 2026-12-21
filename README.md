@@ -19,6 +19,14 @@ You need JDK 17 or newer.
 3. At the bottom of the sign in screen type the server's IP address, keep port 5005, and press Test. It should say Connected.
 4. Sign in with a demo account (for example zeinab@mail.com, password `Password1`) or press Create account.
 
+To run it without NetBeans, build the JAR with `mvn -Pjar package` and start it with:
+
+```
+java -jar target/iwish-client.jar
+```
+
+The JAR works on Windows, Linux and Apple silicon Macs.
+
 On the same PC as the server you can use 127.0.0.1 as the address. From another network, run `ngrok tcp 5005` on the server PC, press ngrok on the sign in screen and paste the tcp:// address (see the user guide). An account can only be signed in on one PC at a time.
 
 ## How to use

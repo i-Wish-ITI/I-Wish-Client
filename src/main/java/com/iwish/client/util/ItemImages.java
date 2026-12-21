@@ -1,5 +1,6 @@
 package com.iwish.client.util;
 
+import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -12,7 +13,6 @@ import java.util.Map;
 /** The catalog pictures. They are on the server, so each one is asked for once and kept. */
 public final class ItemImages {
 
-    private static final String GET_IMAGE = "GET_IMAGE";
     private static final Map<String, Image> LOADED = new HashMap<>();
 
     private ItemImages() {
@@ -28,7 +28,7 @@ public final class ItemImages {
             view.setImage(known);
             return;
         }
-        ServerConnection.get().send(GET_IMAGE, Map.of("image_path", path), reply -> {
+        ServerConnection.get().send(Protocol.GET_IMAGE, Map.of("image_path", path), reply -> {
             if (!reply.isOk()) {
                 return;
             }

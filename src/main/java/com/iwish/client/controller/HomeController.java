@@ -47,8 +47,6 @@ public class HomeController {
     private static final double CARD_MIN_WIDTH = 250;
 
     // TODO use the ones in Protocol when the friends screens are merged
-    private static final String GET_FRIENDS = "GET_FRIENDS";
-    private static final String GET_MY_WISHES = "GET_MY_WISHES";
 
     @FXML private Text heroHi;
     @FXML private HBox hero;
@@ -103,7 +101,7 @@ public class HomeController {
         slowLoad.setOnFinished(e -> showNote("Loading your friends' wishes...", false));
         slowLoad.play();
 
-        ServerConnection.get().send(GET_FRIENDS, null, reply -> {
+        ServerConnection.get().send(Protocol.GET_FRIENDS, null, reply -> {
             if (reply.isOk()) {
                 friends = new HashMap<>();
                 for (JsonObject f : list(reply.getData(), "friends")) {
@@ -118,7 +116,7 @@ public class HomeController {
             }
             loaded(reply.isOk());
         });
-        ServerConnection.get().send(GET_MY_WISHES, null, reply -> {
+        ServerConnection.get().send(Protocol.GET_MY_WISHES, null, reply -> {
             if (reply.isOk()) {
                 List<JsonObject> mine = list(reply.getData(), "items");
                 long funded = mine.stream().filter(HomeController::isFunded).count();
