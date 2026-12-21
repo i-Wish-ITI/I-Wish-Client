@@ -60,7 +60,7 @@
                                 HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308" onAction="#openRequests"/>
                     </HBox>
 
-                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" minHeight="220.0">
+                    <ScrollPane fx:id="friendsScroll" fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" minHeight="220.0">
                         <content>
                             <VBox fx:id="friendsList" spacing="6.0"/>
                         </content>
@@ -152,7 +152,7 @@
                     </VBox>
 
                     <!-- Wish list header -->
-                    <HBox alignment="CENTER_LEFT">
+                    <HBox fx:id="wishListHeader" alignment="CENTER_LEFT">
                         <Label fx:id="wishListTitle" text="Wish list" styleClass="h2"/>
                         <Region HBox.hgrow="ALWAYS"/>
                         <Button text="See all wishes" styleClass="btn-ghost, btn-sm" onAction="#seeAllWishes"/>
@@ -199,7 +199,7 @@
                             </StackPane>
                             <HBox alignment="CENTER_LEFT">
                                 <Label fx:id="featuredProgressText" text="" styleClass="text-mint, small"
-                                       HBox.hgrow="ALWAYS"/>
+                                       HBox.hgrow="ALWAYS" maxWidth="Infinity"/>
                                 <Label fx:id="featuredContributorsText" text="" styleClass="muted, small"/>
                             </HBox>
                             <HBox spacing="10.0" alignment="CENTER_LEFT">

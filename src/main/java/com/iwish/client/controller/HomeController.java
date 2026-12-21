@@ -46,8 +46,6 @@ public class HomeController {
     private static final int ALMOST_PERCENT = 75;
     private static final double CARD_MIN_WIDTH = 250;
 
-    // TODO use the ones in Protocol when the friends screens are merged
-
     @FXML private Text heroHi;
     @FXML private HBox hero;
     @FXML private StackPane heroArt;

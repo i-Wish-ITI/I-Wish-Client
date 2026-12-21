@@ -20,7 +20,7 @@
                 <!-- ===== Funded hero banner ===== -->
                 <HBox fx:id="fundedHero" styleClass="funded-hero">
 
-                    <StackPane fx:id="videoSlot" prefHeight="118.0" prefWidth="210.0" style="-fx-background-color: #0E0C22; -fx-background-radius: 16.0; -fx-cursor: hand;" styleClass="video-slot">
+                    <StackPane fx:id="videoSlot" minWidth="-Infinity" prefHeight="118.0" prefWidth="210.0" style="-fx-background-color: #0E0C22; -fx-background-radius: 16.0; -fx-cursor: hand;" styleClass="video-slot">
                         <children>
                             <StackPane maxHeight="44.0" maxWidth="44.0" minHeight="44.0" minWidth="44.0" style="-fx-background-color: white; -fx-background-radius: 999px;">
                                 <children>
@@ -32,7 +32,7 @@
                                     <HBox alignment="CENTER_LEFT" styleClass="chip, chip-video">
                                         <children>
                                             <SVGPath content="M15 10l4.55-2.27A1 1 0 0 1 21 8.6v6.8a1 1 0 0 1-1.45.87L15 14M4 6h9a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2z" styleClass="ico, i14" />
-                                            <Label styleClass="chip-text" text="0:09 · video from friends" />
+                                            <Label styleClass="chip-text" text="0:09 video" />
                                         </children>
                                     </HBox>
                                 </children>
@@ -40,7 +40,7 @@
                         </children>
                     </StackPane>
 
-                    <VBox spacing="9.0" HBox.hgrow="ALWAYS">
+                    <VBox spacing="9.0" HBox.hgrow="ALWAYS" minWidth="0.0">
                         <children>
                             <HBox alignment="CENTER_LEFT" spacing="7.0">
                                 <children>
@@ -48,7 +48,7 @@
                                     <Label style="-fx-text-fill: #F8E1D1; -fx-font-family: 'Manrope ExtraBold'; -fx-font-size: 11px;" text="YOUR WISH CAME TRUE" />
                                 </children>
                             </HBox>
-                            <Label fx:id="heroTitle" styleClass="h2, on-dark" text="Brass desk lamp is fully funded!" />
+                            <Label fx:id="heroTitle" wrapText="true" styleClass="h2, on-dark" text="Brass desk lamp is fully funded!" />
                             <HBox alignment="CENTER_LEFT" spacing="10.0">
                                 <children>
                                     <HBox fx:id="heroAvatars" spacing="-8.0">
@@ -73,20 +73,20 @@
                                             </StackPane>
                                         </children>
                                     </HBox>
-                                    <Label fx:id="heroSubtitle" styleClass="on-dark" style="-fx-font-size: 13px;" text="Sara, Omar and Mona bought it for you." />
+                                    <Label fx:id="heroSubtitle" wrapText="true" minWidth="0.0" styleClass="on-dark" style="-fx-font-size: 13px;" text="Sara, Omar and Mona bought it for you." />
                                 </children>
                             </HBox>
                         </children>
                     </VBox>
 
-                    <VBox alignment="CENTER" spacing="8.0">
+                    <VBox alignment="CENTER" spacing="8.0" minWidth="-Infinity">
                         <children>
-                            <Button fx:id="watchVideoButton" mnemonicParsing="false" styleClass="btn-primary, btn-sm" text="Watch video">
+                            <Button fx:id="watchVideoButton" minWidth="-Infinity" maxWidth="Infinity" mnemonicParsing="false" styleClass="btn-primary, btn-sm" text="Watch video">
                                 <graphic>
                                     <SVGPath content="M8 5l11 7-11 7z" styleClass="ico, ico-fill, i14" />
                                 </graphic>
                             </Button>
-                            <Button fx:id="seeMyWishesButton" mnemonicParsing="false" styleClass="btn-mint, btn-sm" text="See my wishes" />
+                            <Button fx:id="seeMyWishesButton" minWidth="-Infinity" maxWidth="Infinity" mnemonicParsing="false" styleClass="btn-mint, btn-sm" text="See my wishes" />
                         </children>
                     </VBox>
                 </HBox>

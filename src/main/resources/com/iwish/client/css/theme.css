@@ -234,7 +234,7 @@
 .chip-mint { -fx-background-color: mint-tint; } .chip-mint .label { -fx-text-fill: mint-ink; } .chip-mint .ico { -fx-stroke: mint-ink; }
 .chip-gold { -fx-background-color: gold-tint; } .chip-gold .label { -fx-text-fill: gold-ink; } .chip-gold .ico { -fx-stroke: gold-ink; }
 .chip-lilac { -fx-background-color: lilac-tint; } .chip-lilac .label { -fx-text-fill: lilac-ink; }
-.chip-dark { -fx-background-color: midnight; } .chip-dark .label { -fx-text-fill: white; } .chip-dark .ico { -fx-stroke: gold; }
+.chip-dark { -fx-background-color: midnight; } .chip-dark .label, .label.chip-dark { -fx-text-fill: white; } .chip-dark .ico { -fx-stroke: gold; }
 .chip-solid-mint { -fx-background-color: mint-ink; } .chip-solid-mint .label { -fx-text-fill: white; } .chip-solid-mint .ico { -fx-stroke: white; }
 .chip-outline { -fx-background-color: surface; -fx-border-color: line-2; -fx-border-radius: 999px; } .chip-outline .label { -fx-text-fill: muted; }
 

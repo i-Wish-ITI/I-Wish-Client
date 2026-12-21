@@ -27,6 +27,7 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -64,6 +65,8 @@ public class FriendsController {
     @FXML private VBox featuredWishCard;
     @FXML private Label featuredCategory;
     @FXML private Label featuredCountdown;
+    @FXML private HBox wishListHeader;
+    @FXML private ScrollPane friendsScroll;
     @FXML private Label featuredTitle;
     @FXML private Label featuredPrice;
     @FXML private Region featuredProgressFill;
@@ -188,6 +191,8 @@ public class FriendsController {
 
         friendsEmpty.setVisible(filtered.isEmpty());
         friendsEmpty.setManaged(filtered.isEmpty());
+        friendsScroll.setVisible(!filtered.isEmpty());
+        friendsScroll.setManaged(!filtered.isEmpty());
 
         for (FriendSummary f : filtered) {
             HBox row = new HBox(12.0);
@@ -223,6 +228,8 @@ public class FriendsController {
         boolean hasFriend = f != null;
         profileCard.setVisible(hasFriend);
         profileCard.setManaged(hasFriend);
+        wishListHeader.setVisible(hasFriend);
+        wishListHeader.setManaged(hasFriend);
         messageBtn.setDisable(!hasFriend);
         secretPlansBtn.setDisable(!hasFriend);
         removeFriendBtn.setDisable(!hasFriend);

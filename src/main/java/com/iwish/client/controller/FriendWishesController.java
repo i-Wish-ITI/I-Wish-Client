@@ -254,7 +254,7 @@ public class FriendWishesController {
 
                         Navigator.shell().setSubtitle(
                                 bdayPart + items.size()
-                                        + " wishes, " + openCount + " still open"
+                                        + (items.size() == 1 ? " wish, " : " wishes, ") + openCount + " still open"
                         );
                     }
 
