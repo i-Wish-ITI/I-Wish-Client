@@ -39,6 +39,11 @@ public class RegisterController extends AuthForm {
         });
     }
 
+    @Override
+    protected String busyText() {
+        return "Creating your account...";
+    }
+
     @FXML
     private void stayHere() {
         registerTab.setSelected(true);

@@ -9,6 +9,7 @@
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
 <?import javafx.scene.layout.ColumnConstraints?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
@@ -19,6 +20,9 @@
 <?import javafx.scene.shape.SVGPath?>
 
 <ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" prefWidth="856.0" prefHeight="615.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ProfileController">
+    <fx:define>
+        <ToggleGroup fx:id="addressMode"/>
+    </fx:define>
     <content>
         <VBox fx:id="page" styleClass="content" spacing="22.0">
         <HBox fx:id="columns" spacing="22.0" alignment="TOP_LEFT">
@@ -138,7 +142,11 @@
                 </HBox>
                 <Region styleClass="divider"/>
                 <Label text="Server connection" styleClass="h3"/>
-                <HBox spacing="10.0">
+                <HBox styleClass="segmented">
+                    <ToggleButton fx:id="ipMode" text="IP" styleClass="segment" toggleGroup="$addressMode" selected="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+                    <ToggleButton fx:id="ngrokMode" text="ngrok" styleClass="segment" toggleGroup="$addressMode" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+                </HBox>
+                <HBox fx:id="ipFields" spacing="10.0">
                     <VBox spacing="6.0" minWidth="0.0" HBox.hgrow="ALWAYS">
                         <Label text="Server address" styleClass="field-label"/>
                         <TextField fx:id="host"/>
@@ -148,6 +156,11 @@
                         <TextField fx:id="port"/>
                     </VBox>
                 </HBox>
+                <VBox fx:id="ngrokFields" spacing="6.0" managed="false" visible="false">
+                    <Label text="ngrok address" styleClass="field-label"/>
+                    <TextField fx:id="ngrok"/>
+                    <Label text="For a client on another network: run &quot;ngrok tcp 5005&quot; on the server PC and paste the tcp:// address it shows." styleClass="muted, tiny" wrapText="true" minHeight="-Infinity"/>
+                </VBox>
                 <Label text="Saved on this PC with your preferences and used the next time you sign in. No user data is stored here." styleClass="muted, tiny" wrapText="true" minHeight="-Infinity"/>
                 <Button text="Sign out" styleClass="btn-danger" maxWidth="1.7976931348623157E308" onAction="#signOut">
                     <graphic>

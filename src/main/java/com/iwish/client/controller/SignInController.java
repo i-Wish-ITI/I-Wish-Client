@@ -18,6 +18,11 @@ public class SignInController extends AuthForm {
     @FXML private ToggleButton signInTab;
     @FXML private TextField email;
 
+    @Override
+    protected String busyText() {
+        return "Signing in...";
+    }
+
     @FXML
     private void stayHere() {
         signInTab.setSelected(true); // clicking the open tab should not unselect it

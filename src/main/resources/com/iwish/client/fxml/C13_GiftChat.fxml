@@ -1,5 +1,144 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<!-- C13 Secret gift chat: the same list as C12 on the left, the open plan on the right (Figma frame C13 Secret gift chat) -->
+<HBox styleClass="iw, page-bg" spacing="24.0" alignment="TOP_LEFT" minHeight="0.0" prefWidth="856.0" prefHeight="615.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.GiftChatController">
+    <padding>
+        <Insets top="14.0" right="36.0" bottom="32.0" left="36.0"/>
+    </padding>
+
+    <!-- Secret plans and friends -->
+    <VBox styleClass="card" minWidth="290.0" prefWidth="290.0" maxWidth="290.0" minHeight="0.0" maxHeight="1.7976931348623157E308">
+        <padding>
+            <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+        </padding>
+        <ScrollPane fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" minHeight="0.0" VBox.vgrow="ALWAYS">
+            <content>
+                <VBox spacing="2.0">
+                    <Label text="SECRET PLANS" styleClass="section-label"/>
+                    <VBox fx:id="planList" spacing="4.0"/>
+                    <Label fx:id="noPlans" text="Press the lock on a friend's wish to plan it in secret." styleClass="muted, small" wrapText="true" minHeight="-Infinity" visible="false" managed="false">
+                        <padding>
+                            <Insets top="4.0" right="12.0" bottom="8.0" left="12.0"/>
+                        </padding>
+                    </Label>
+                    <Label text="FRIENDS" styleClass="section-label">
+                        <VBox.margin>
+                            <Insets top="10.0"/>
+                        </VBox.margin>
+                    </Label>
+                    <VBox fx:id="threadList" spacing="4.0"/>
+                    <Label fx:id="listLoading" text="Loading your chats..." styleClass="muted, small">
+                        <padding>
+                            <Insets top="4.0" right="12.0" bottom="8.0" left="12.0"/>
+                        </padding>
+                    </Label>
+                </VBox>
+            </content>
+        </ScrollPane>
+    </VBox>
+
+    <!-- The open plan -->
+    <StackPane styleClass="chat-pane" minWidth="0.0" minHeight="0.0" maxHeight="1.7976931348623157E308" HBox.hgrow="ALWAYS">
+        <VBox fx:id="noPlanBox" alignment="CENTER" spacing="12.0" visible="false" managed="false">
+            <padding>
+                <Insets top="24.0" right="24.0" bottom="24.0" left="24.0"/>
+            </padding>
+            <StackPane styleClass="tile, tile-48, tile-gold">
+                <StackPane styleClass="i22" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4" scaleX="0.9167" scaleY="0.9167" styleClass="ico, gold-ico"/>
+                    </Group>
+                </StackPane>
+            </StackPane>
+            <Label fx:id="noPlanTitle" text="No secret plans yet" styleClass="h3"/>
+            <Label fx:id="noPlanText" text="Open a friend's wish and press the lock to plan it in secret." styleClass="muted, small" wrapText="true" textAlignment="CENTER" minHeight="-Infinity"/>
+            <Button fx:id="seeFriendsButton" text="See friends" styleClass="btn-primary" minWidth="-Infinity" onAction="#seeFriends"/>
+        </VBox>
+
+        <VBox fx:id="chatBox" minHeight="0.0">
+            <HBox styleClass="chat-header">
+                <StackPane fx:id="lockTile" styleClass="tile, tile-46, tile-gold">
+                    <StackPane styleClass="i22" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4" scaleX="0.9167" scaleY="0.9167" styleClass="ico, gold-ico"/>
+                        </Group>
+                    </StackPane>
+                </StackPane>
+                <VBox spacing="3.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                    <Label fx:id="planTitle" text="Headphones for Sara" styleClass="h2" wrapText="true" minWidth="0.0" minHeight="-Infinity"/>
+                    <HBox alignment="CENTER_LEFT" spacing="8.0" minHeight="25.0" minWidth="0.0">
+                        <HBox fx:id="memberAvatars" alignment="CENTER_LEFT" spacing="-6.0" minWidth="-Infinity"/>
+                        <Label fx:id="memberNames" text="You, Omar and Mona" styleClass="muted, small, bold" minWidth="0.0"/>
+                    </HBox>
+                </VBox>
+                <Button fx:id="chipInButton" text="Chip in" styleClass="btn-primary" minWidth="-Infinity" onAction="#chipIn">
+                    <graphic>
+                        <StackPane styleClass="i18" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M12 8l0 13 M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7 M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+            </HBox>
+            <HBox styleClass="secret-banner">
+                <StackPane styleClass="i14" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4" scaleX="0.5833" scaleY="0.5833" styleClass="ico"/>
+                    </Group>
+                </StackPane>
+                <Label fx:id="secretText" text="SECRET PLAN" minWidth="0.0"/>
+                <Region HBox.hgrow="ALWAYS"/>
+                <Label fx:id="progressText" text="60%" styleClass="banner-pct" minWidth="-Infinity"/>
+                <StackPane fx:id="track" styleClass="track, track-dark" alignment="CENTER_LEFT" minWidth="70.0" prefWidth="70.0" maxWidth="70.0" minHeight="6.0" prefHeight="6.0" maxHeight="6.0">
+                    <Region fx:id="fill" styleClass="fill-mint" minWidth="0.0" maxWidth="42.0"/>
+                </StackPane>
+            </HBox>
+            <StackPane minHeight="0.0" VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="messagesScroll" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" minHeight="0.0">
+                    <content>
+                        <VBox fx:id="messages" spacing="12.0">
+                            <padding>
+                                <Insets top="14.0" right="22.0" bottom="20.0" left="22.0"/>
+                            </padding>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+                <Label fx:id="chatNote" text="No messages yet" styleClass="muted" wrapText="true" textAlignment="CENTER" visible="false" mouseTransparent="true"/>
+            </StackPane>
+            <Label fx:id="sendError" styleClass="error-text" wrapText="true" minHeight="-Infinity" visible="false" managed="false">
+                <padding>
+                    <Insets top="0.0" right="18.0" bottom="6.0" left="18.0"/>
+                </padding>
+            </Label>
+            <HBox styleClass="composer">
+                <TextField fx:id="input" promptText="Message the plan..." HBox.hgrow="ALWAYS" onAction="#send"/>
+                <Button fx:id="sendButton" styleClass="btn-icon, btn-primary" onAction="#send" accessibleText="Send">
+                    <graphic>
+                        <StackPane styleClass="i18" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M10 14l11 -11 M21 3l-6.5 18a.55 .55 0 0 1 -1 0l-3.5 -7l-7 -3.5a.55 .55 0 0 1 0 -1l18 -6.5" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                    <tooltip>
+                        <Tooltip text="Send"/>
+                    </tooltip>
+                </Button>
+            </HBox>
+        </VBox>
+    </StackPane>
+</HBox>
