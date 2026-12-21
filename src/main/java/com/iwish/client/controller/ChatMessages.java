@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import javafx.animation.PauseTransition;
 import javafx.application.Platform;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
@@ -18,6 +19,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.SVGPath;
+import javafx.util.Duration;
 
 /** Draws the messages of the open chat, for C12 Chat and C13 Secret gift chat. */
 class ChatMessages {
@@ -31,13 +33,19 @@ class ChatMessages {
 
     private final VBox box;
     private final ScrollPane scroll;
+    // The line in the middle of an empty chat: loading, or no messages yet
+    private final Label note;
+    // Most chats load at once, so the loading line waits a little and doesn't blink
+    private final PauseTransition slowLoad = new PauseTransition(Duration.millis(300));
     // The last day and sender drawn, so a new message knows if it needs a day line or a name
     private LocalDate lastDay;
     private Integer lastSender;
 
-    ChatMessages(VBox box, ScrollPane scroll) {
+    ChatMessages(VBox box, ScrollPane scroll, Label note) {
         this.box = box;
         this.scroll = scroll;
+        this.note = note;
+        slowLoad.setOnFinished(e -> showNote("Loading messages..."));
         // Keep the newest message in view
         box.heightProperty().addListener((o, a, b) -> scroll.setVvalue(1.0));
     }
@@ -46,6 +54,30 @@ class ChatMessages {
         box.getChildren().clear();
         lastDay = null;
         lastSender = null;
+        hideNote();
+    }
+
+    /** Empties the chat while its history is on the way. */
+    void loading() {
+        clear();
+        slowLoad.playFromStart();
+    }
+
+    /** For a chat that loaded with no messages in it. */
+    void showEmpty(String text) {
+        if (box.getChildren().isEmpty()) {
+            showNote(text);
+        }
+    }
+
+    private void showNote(String text) {
+        note.setText(text);
+        note.setVisible(true);
+    }
+
+    private void hideNote() {
+        slowLoad.stop();
+        note.setVisible(false);
     }
 
     void toBottom() {
@@ -82,6 +114,7 @@ class ChatMessages {
     }
 
     private void dayLine(LocalDate day) {
+        hideNote();
         if (day.equals(lastDay)) {
             return;
         }

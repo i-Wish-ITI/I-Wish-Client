@@ -17,6 +17,8 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import javafx.beans.binding.Bindings;
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.fxml.FXML;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
@@ -44,6 +46,7 @@ public class GiftChatController {
     @FXML private VBox planList;
     @FXML private Label noPlans;
     @FXML private VBox threadList;
+    @FXML private Label listLoading;
     @FXML private VBox noPlanBox;
     @FXML private Label noPlanTitle;
     @FXML private Label noPlanText;
@@ -60,6 +63,7 @@ public class GiftChatController {
     @FXML private Region fill;
     @FXML private ScrollPane messagesScroll;
     @FXML private VBox messages;
+    @FXML private Label chatNote;
     @FXML private Label sendError;
     @FXML private TextField input;
     @FXML private Button sendButton;
@@ -74,7 +78,7 @@ public class GiftChatController {
     // The same object is given to the shell, so a reply can tell if this page is still on screen
     private final Consumer<JsonObject> pushHandler = this::onChatMessage;
     private boolean loadingHistory;
-    private boolean sending;
+    private final BooleanProperty sending = new SimpleBooleanProperty();
     private final List<JsonObject> waiting = new ArrayList<>();
     // The members by user id, and the wish, from the last GET_GIFT_CHAT
     private final Map<Integer, JsonObject> members = new LinkedHashMap<>();
@@ -96,7 +100,7 @@ public class GiftChatController {
         Integer wanted = openNext;
         openNext = null;
         list = new ChatList(planList, noPlans, threadList, id -> select(list.plan(id)), ChatController::open);
-        bubbles = new ChatMessages(messages, messagesScroll);
+        bubbles = new ChatMessages(messages, messagesScroll, chatNote);
 
         // The shell gives this page every live chat message while it is on screen
         ShellController shell = Navigator.shell();
@@ -107,7 +111,7 @@ public class GiftChatController {
         input.setTextFormatter(new TextFormatter<String>(change ->
                 change.getControlNewText().length() <= ChatController.MAX_TEXT ? change : null));
         sendButton.disableProperty().bind(Bindings.createBooleanBinding(
-                () -> input.getText().isBlank(), input.textProperty()));
+                () -> sending.get() || input.getText().isBlank(), sending, input.textProperty()));
 
         chatBox.widthProperty().addListener((o, a, b) -> fitWidth());
 
@@ -115,6 +119,7 @@ public class GiftChatController {
             if (!onScreen()) {
                 return;
             }
+            show(listLoading, false);
             if (!reply.isOk()) {
                 showNoPlan("Can't load your chats", "Check the connection and open Chats again.", false);
                 return;
@@ -168,7 +173,7 @@ public class GiftChatController {
         drawWish();
         input.clear();
         show(sendError, false);
-        bubbles.clear();
+        bubbles.loading();
         waiting.clear();
         loadingHistory = true;
 
@@ -178,6 +183,7 @@ public class GiftChatController {
             }
             loadingHistory = false;
             if (!reply.isOk()) {
+                bubbles.clear();
                 showSendError(reply);
                 return;
             }
@@ -198,6 +204,7 @@ public class GiftChatController {
                 }
             }
             waiting.clear();
+            bubbles.showEmpty("No messages yet. Start planning the surprise!");
             bubbles.toBottom();
             input.requestFocus();
         });
@@ -324,15 +331,15 @@ public class GiftChatController {
     private void send() {
         String text = input.getText().strip();
         ChatList.Row to = list.selected();
-        if (text.isEmpty() || to == null || sending) {
+        if (text.isEmpty() || to == null || sending.get()) {
             return;
         }
-        sending = true;
+        sending.set(true);
         show(sendError, false);
         Map<String, Object> data = wishId(to);
         data.put("text", text);
         ServerConnection.get().send(Protocol.SEND_GIFT_CHAT, data, reply -> {
-            sending = false;
+            sending.set(false);
             if (!onScreen()) {
                 return; // it was saved or not; the plan shows it next time it opens
             }

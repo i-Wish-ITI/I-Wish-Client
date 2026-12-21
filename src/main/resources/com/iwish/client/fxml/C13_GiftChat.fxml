@@ -40,6 +40,11 @@
                         </VBox.margin>
                     </Label>
                     <VBox fx:id="threadList" spacing="4.0"/>
+                    <Label fx:id="listLoading" text="Loading your chats..." styleClass="muted, small">
+                        <padding>
+                            <Insets top="4.0" right="12.0" bottom="8.0" left="12.0"/>
+                        </padding>
+                    </Label>
                 </VBox>
             </content>
         </ScrollPane>
@@ -102,15 +107,18 @@
                     <Region fx:id="fill" styleClass="fill-mint" minWidth="0.0" maxWidth="42.0"/>
                 </StackPane>
             </HBox>
-            <ScrollPane fx:id="messagesScroll" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" minHeight="0.0" VBox.vgrow="ALWAYS">
-                <content>
-                    <VBox fx:id="messages" spacing="12.0">
-                        <padding>
-                            <Insets top="14.0" right="22.0" bottom="20.0" left="22.0"/>
-                        </padding>
-                    </VBox>
-                </content>
-            </ScrollPane>
+            <StackPane minHeight="0.0" VBox.vgrow="ALWAYS">
+                <ScrollPane fx:id="messagesScroll" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" minHeight="0.0">
+                    <content>
+                        <VBox fx:id="messages" spacing="12.0">
+                            <padding>
+                                <Insets top="14.0" right="22.0" bottom="20.0" left="22.0"/>
+                            </padding>
+                        </VBox>
+                    </content>
+                </ScrollPane>
+                <Label fx:id="chatNote" text="No messages yet" styleClass="muted" wrapText="true" textAlignment="CENTER" visible="false" mouseTransparent="true"/>
+            </StackPane>
             <Label fx:id="sendError" styleClass="error-text" wrapText="true" minHeight="-Infinity" visible="false" managed="false">
                 <padding>
                     <Insets top="0.0" right="18.0" bottom="6.0" left="18.0"/>
