@@ -47,6 +47,11 @@ public class ProfileController {
     @FXML private ToggleButton videos;
     @FXML private TextField host;
     @FXML private TextField port;
+    @FXML private TextField ngrok;
+    @FXML private ToggleButton ipMode;
+    @FXML private ToggleButton ngrokMode;
+    @FXML private HBox ipFields;
+    @FXML private VBox ngrokFields;
     @FXML private VBox page;
     @FXML private HBox columns;
     @FXML private VBox settingsCard;
@@ -74,7 +79,7 @@ public class ProfileController {
         videos.setSelected(Settings.playVideosRightAway());
         sound.selectedProperty().addListener((o, a, b) -> Settings.setSoundOnAlerts(b));
         videos.selectedProperty().addListener((o, a, b) -> Settings.setPlayVideosRightAway(b));
-        AuthForm.keepAddress(host, port);
+        new AddressBox(host, port, ngrok, ipMode, ngrokMode, ipFields, ngrokFields);
 
         page.widthProperty().addListener((o, a, w) -> placeSettings(w.doubleValue()));
 

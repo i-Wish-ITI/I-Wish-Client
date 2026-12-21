@@ -4,7 +4,7 @@ import com.iwish.client.net.Protocol;
 import java.util.prefs.Preferences;
 
 /**
- * Settings kept on this PC (C16): the server address and two app preferences.
+ * Settings kept on this PC (C16): the server address (or an ngrok address) and two app preferences.
  * No user data is stored here, everything about the account stays on the server.
  */
 public final class Settings {
@@ -45,6 +45,26 @@ public final class Settings {
             return p >= 1 && p <= 65535;
         } catch (NumberFormatException e) {
             return false;
+        }
+    }
+
+    /** True when the client should use the pasted ngrok address instead of the IP and port. */
+    public static boolean useNgrok() {
+        return PREFS.getBoolean("use_ngrok", false);
+    }
+
+    public static void setUseNgrok(boolean on) {
+        PREFS.putBoolean("use_ngrok", on);
+    }
+
+    public static String ngrok() {
+        return PREFS.get("ngrok", "");
+    }
+
+    /** Only a tcp address that can be read is kept. */
+    public static void setNgrok(String address) {
+        if (NgrokAddress.parse(address) != null) {
+            PREFS.put("ngrok", address.strip());
         }
     }
 
