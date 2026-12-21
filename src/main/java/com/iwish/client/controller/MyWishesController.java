@@ -241,6 +241,7 @@ public class MyWishesController {
 
         Label priceLabel = new Label("EGP " + formatMoney(price));
         priceLabel.getStyleClass().add("price");
+        priceLabel.setMinWidth(Region.USE_PREF_SIZE);
         titleRow.getChildren().addAll(titleLabel, priceLabel);
 
         // Progress bar
@@ -281,7 +282,7 @@ public class MyWishesController {
         } else {
             SVGPath lock = svg("M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M8 11v-4a4 4 0 0 1 8 0v4",
                     "ico, muted-ico", 0.6);
-            Label lockText = new Label("Who chipped in stays a surprise");
+            Label lockText = new Label("Names stay a surprise");
             lockText.getStyleClass().addAll("muted", "small");
             noteLine.getChildren().addAll(iconBox(14, lock), lockText);
         }
