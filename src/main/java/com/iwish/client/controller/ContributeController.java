@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import com.iwish.client.net.Message;
 import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
+import com.iwish.client.util.ItemImages;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
 import javafx.fxml.FXML;
@@ -165,17 +166,18 @@ public class ContributeController {
         categoryChip.setVisible(hasCategory);
         categoryChip.setManaged(hasCategory);
 
-        boolean hasImage = false;
-        if (!this.imagePath.isBlank()) {
-            try {
-                itemImage.setImage(new Image(this.imagePath, true));
-                hasImage = true;
-            } catch (RuntimeException notAnImage) {
-                hasImage = false;
+        boolean hasImage = !this.imagePath.isBlank();
+        itemImage.setImage(null);
+        if (hasImage) {
+            if (this.imagePath.contains(":")) { // a full URL
+                try {
+                    itemImage.setImage(new Image(this.imagePath, true));
+                } catch (RuntimeException notAnImage) {
+                    hasImage = false;
+                }
+            } else {
+                ItemImages.load(this.imagePath, itemImage); // a catalog picture, from the server
             }
-        }
-        if (!hasImage) {
-            itemImage.setImage(null);
         }
         itemImage.setVisible(hasImage);
         itemImage.setManaged(hasImage);
@@ -211,15 +213,20 @@ public class ContributeController {
         return this.minimum.min(this.remaining);
     }
 
+    /** A quick chip shows only when the server would take it: not under the floor, not over what is left. */
+    private boolean fits(BigDecimal value) {
+        return value.compareTo(floorFor()) >= 0 && value.compareTo(this.remaining) <= 0;
+    }
+
     /**
      * The All chip, the two quick chips and the helper line all quote the amount still missing,
      * so they are rebuilt together whenever that amount changes.
      */
     private void refreshLimits() {
         chipAll.setText("All " + plain(this.remaining));
-        chip100.setVisible(this.remaining.compareTo(new BigDecimal("100")) >= 0);
+        chip100.setVisible(fits(new BigDecimal("100")));
         chip100.setManaged(chip100.isVisible());
-        chip200.setVisible(this.remaining.compareTo(new BigDecimal("200")) >= 0);
+        chip200.setVisible(fits(new BigDecimal("200")));
         chip200.setManaged(chip200.isVisible());
 
         helper.setText("Min EGP " + plain(floorFor()) + " · max EGP " + plain(this.remaining)
@@ -321,7 +328,10 @@ public class ContributeController {
         if (Protocol.AMOUNT_TOO_SMALL.equals(code)) {
             showError("The minimum is EGP " + plain(decimal(data, "min", minimum)));
         } else if (Protocol.AMOUNT_TOO_BIG.equals(code)) {
-            showError("The maximum is EGP " + plain(decimal(data, "max", remaining)));
+            // Someone else chipped in first: what is left is smaller now
+            this.remaining = decimal(data, "max", remaining);
+            refreshLimits();
+            showError("The maximum is EGP " + plain(this.remaining));
         } else if (Protocol.ITEM_COMPLETE.equals(code)) {
             showError("This wish is already funded");
         } else if (Protocol.NOT_FRIENDS.equals(code)) {

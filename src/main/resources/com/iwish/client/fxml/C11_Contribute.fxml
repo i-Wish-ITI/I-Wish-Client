@@ -74,13 +74,13 @@
                                             <children>
                                                 <ToggleButton fx:id="chip100" prefHeight="39.0" prefWidth="63.0" styleClass="amount-chip" text="100" toggleGroup="$amountGroup" />
                                                 <ToggleButton fx:id="chip200" prefHeight="39.0" prefWidth="64.0" styleClass="amount-chip" text="200" toggleGroup="$amountGroup" />
-                                                <ToggleButton fx:id="chipAll" prefHeight="39.0" prefWidth="96.0" styleClass="amount-chip" text="All 480" toggleGroup="$amountGroup" />
+                                                <ToggleButton fx:id="chipAll" minWidth="-Infinity" prefHeight="39.0" styleClass="amount-chip" text="All 480" toggleGroup="$amountGroup" />
                                             </children>
                                         </HBox>
 
                                         <TextField fx:id="amount" onAction="#onChipIn" promptText="EGP 0" text="EGP 100" />
 
-                                        <Label fx:id="helper" styleClass="tiny, muted" text="Min EGP 60 · max EGP 480. It's a pledge, so no real payment is made. The other contributors get a progress notice." wrapText="true" />
+                                        <Label fx:id="helper" minHeight="-Infinity" styleClass="tiny, muted" text="Min EGP 60 · max EGP 480. It's a pledge, so no real payment is made. The other contributors get a progress notice." wrapText="true" />
                                         <Label fx:id="error" managed="false" styleClass="error-text" visible="false" wrapText="true" />
                                     </children>
                                 </VBox>

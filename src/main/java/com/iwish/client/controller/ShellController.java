@@ -7,6 +7,7 @@ import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Avatars;
 import com.iwish.client.util.Navigator;
+import com.iwish.client.util.NotificationToasts;
 import com.iwish.client.util.Screen;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
@@ -79,8 +80,9 @@ public class ShellController {
 
         ServerConnection.get().addPushListener(chatListener);
 
-        // Friend requests come with their screen; chats count live messages (countUnread)
+        // Chats count live messages (countUnread)
         setBadge(Screen.C04_FRIENDS, 0);
+        refreshRequestsBadge();
         setBadge(Screen.C12_CHAT, 0);
         setBadge(Screen.C14_ALERTS, Session.unread());
     }
@@ -89,9 +91,28 @@ public class ShellController {
     public void dispose() {
         ServerConnection.get().removePushListener(chatListener);
         chatPage = null;
+        NotificationToasts.setNotifyListener(null);
+        // Takes the page out of the window, so its own clean up runs (push listeners, the video)
+        pageHost.getChildren().clear();
+    }
+
+    /** Waiting friend requests on the Friends item, right after sign in and on each new one. */
+    private void refreshRequestsBadge() {
+        ServerConnection.get().send(Protocol.GET_REQUESTS, null, reply -> {
+            if (!reply.isOk() || reply.getData() == null || !reply.getData().has("received")) {
+                return;
+            }
+            setBadge(Screen.C04_FRIENDS, reply.getData().getAsJsonArray("received").size());
+        });
     }
 
     private void onPush(Message m) {
+        if (Protocol.NOTIFY.equals(m.getType()) && m.getData() != null && m.getData().has("type")) {
+            String type = m.getData().get("type").getAsString();
+            if ("FRIEND_REQUEST".equals(type) || "REQUEST_ACCEPTED".equals(type)) {
+                refreshRequestsBadge();
+            }
+        }
         boolean chat = Protocol.CHAT_MESSAGE.equals(m.getType()) || Protocol.GIFT_CHAT_MESSAGE.equals(m.getType());
         if (!chat || m.getData() == null) {
             return;
@@ -158,6 +179,7 @@ public class ShellController {
     /** Called by Navigator before the screen loads: title, subtitle and the lit sidebar item. */
     public void enter(Screen screen) {
         chatPage = null; // the next page sets it again if it is C12 or C13
+        NotificationToasts.setNotifyListener(null); // Alerts sets it again when it loads
         if (screen != Screen.C11_CONTRIBUTE && screen != Screen.C13_GIFTCHAT) {
             GiftChatController.forgetPlan(); // only Chip in comes back to its plan
         }

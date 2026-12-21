@@ -15,6 +15,7 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 import java.util.Base64;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import javafx.fxml.FXML;
@@ -36,6 +37,9 @@ import javafx.application.Platform;
 import javafx.scene.shape.Rectangle;
 
 public class FriendWishesController {
+
+    // The screen number this page was built with (see Navigator.stillOn)
+    private final int page = Navigator.page();
 
     private static final String STATUS_OPEN = "OPEN";
     private static final String STATUS_FUNDED = "FUNDED";
@@ -246,7 +250,7 @@ public class FriendWishesController {
                         }
                     }
 
-                    if (Navigator.shell() != null) {
+                    if (Navigator.shell() != null && Navigator.stillOn(page)) {
                         String bdayPart = friend != null
                                 && formatBirthdayChip(friend.birthday) != null
                                 ? formatBirthdayChip(friend.birthday) + " · "
@@ -462,7 +466,9 @@ public class FriendWishesController {
                 return;
             }
             dismissError();
-            GiftChatController.open(wishId);
+            if (Navigator.stillOn(page)) { // still on this page
+                GiftChatController.open(wishId);
+            }
         });
     }
 
@@ -616,8 +622,8 @@ public class FriendWishesController {
 
     private static String formatMoney(double amount) {
         if (amount == Math.rint(amount)) {
-            return String.format("%,.0f", amount);
+            return String.format(Locale.ENGLISH, "%,.0f", amount);
         }
-        return String.format("%,.2f", amount);
+        return String.format(Locale.ENGLISH, "%,.2f", amount);
     }
 }
