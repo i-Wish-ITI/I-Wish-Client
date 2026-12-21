@@ -17,6 +17,7 @@ import javafx.scene.layout.Pane;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.media.AudioClip;
 import javafx.scene.shape.SVGPath;
 import javafx.stage.Window;
 import javafx.util.Duration;
@@ -33,6 +34,8 @@ import java.util.List;
  * Started once from App.start(). Nothing else calls start().
  */
 public final class NotificationToasts {
+
+    private static AudioClip chime;
 
     private static final Duration VISIBLE_FOR = Duration.seconds(4);
     private static final int MAX_ON_SCREEN = 3;
@@ -106,10 +109,26 @@ public final class NotificationToasts {
         unread++;
         refreshBadge();
         show(titleFor(type), message);
+        playSound();
 
         // Alerts is open somewhere: it reloads so the new row appears without leaving the screen.
         if (notifyListener != null) {
             notifyListener.run();
+        }
+    }
+
+    /** A short chime, unless it is turned off in Profile (saved on this PC). */
+    private static void playSound() {
+        if (!Settings.soundOnAlerts()) {
+            return;
+        }
+        try {
+            if (chime == null) {
+                chime = new AudioClip(NotificationToasts.class.getResource("/sounds/alert.wav").toExternalForm());
+            }
+            chime.play();
+        } catch (RuntimeException noAudio) {
+            // no sound card or no media support: the toast is enough
         }
     }
 

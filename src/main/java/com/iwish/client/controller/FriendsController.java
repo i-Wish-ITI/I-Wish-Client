@@ -18,6 +18,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.function.Consumer;
 import javafx.application.Platform;
@@ -38,6 +39,9 @@ import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 
 public class FriendsController {
+
+    // The screen number this page was built with (see Navigator.stillOn)
+    private final int page = Navigator.page();
 
     private static Integer selectedFriendId;
 
@@ -173,7 +177,7 @@ public class FriendsController {
     private void updateHeaderAndBadges() {
         friendsTab.setText("Friends · " + allFriends.size());
         requestsTab.setText("Requests · " + pendingCount);
-        if (Navigator.shell() != null) {
+        if (Navigator.shell() != null && Navigator.stillOn(page)) {
             Navigator.shell().setBadge(Screen.C04_FRIENDS, pendingCount);
             String reqPart = pendingCount == 1 ? "1 request waiting" : pendingCount + " requests waiting";
             Navigator.shell().setSubtitle(allFriends.size() + " friends · " + reqPart);
@@ -470,7 +474,9 @@ public class FriendsController {
                 return;
             }
             dismissError();
-            GiftChatController.open(wishId);
+            if (Navigator.stillOn(page)) { // still on Friends
+                GiftChatController.open(wishId);
+            }
         }));
     }
 
@@ -624,8 +630,8 @@ public class FriendsController {
 
     private static String formatMoney(double amount) {
         if (amount == Math.rint(amount)) {
-            return String.format("%,.0f", amount);
+            return String.format(Locale.ENGLISH, "%,.0f", amount);
         }
-        return String.format("%,.2f", amount);
+        return String.format(Locale.ENGLISH, "%,.2f", amount);
     }
 }

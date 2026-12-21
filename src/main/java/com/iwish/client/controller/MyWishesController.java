@@ -14,6 +14,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Base64;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -41,6 +42,9 @@ import javafx.scene.shape.SVGPath;
 import javafx.scene.shape.Rectangle;
 
 public class MyWishesController {
+
+    // The screen number this page was built with (see Navigator.stillOn)
+    private final int page = Navigator.page();
 
     private static final Map<String, Image> IMAGE_CACHE = new ConcurrentHashMap<>();
     private static final ExecutorService IMAGE_DECODER = Executors.newCachedThreadPool(r -> {
@@ -113,7 +117,7 @@ public class MyWishesController {
     }
 
     private void updateShellSubtitle() {
-        if (Navigator.shell() == null) {
+        if (Navigator.shell() == null || !Navigator.stillOn(page)) { // left the page already
             return;
         }
         int total = wishes.size();
@@ -513,8 +517,8 @@ public class MyWishesController {
     private static String formatMoney(BigDecimal amount) {
         BigDecimal stripped = amount.stripTrailingZeros();
         if (stripped.scale() <= 0) {
-            return String.format("%,d", stripped.toBigInteger());
+            return String.format(Locale.ENGLISH, "%,d", stripped.toBigInteger());
         }
-        return String.format("%,.2f", stripped);
+        return String.format(Locale.ENGLISH, "%,.2f", stripped);
     }
 }

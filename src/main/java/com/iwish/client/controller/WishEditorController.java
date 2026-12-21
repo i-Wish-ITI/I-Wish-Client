@@ -14,6 +14,7 @@ import java.util.ArrayList;
 import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
@@ -505,8 +506,8 @@ public class WishEditorController {
     private static String formatMoney(BigDecimal amount) {
         BigDecimal stripped = amount.stripTrailingZeros();
         if (stripped.scale() <= 0) {
-            return String.format("%,d", stripped.toBigInteger());
+            return String.format(Locale.ENGLISH, "%,d", stripped.toBigInteger());
         }
-        return String.format("%,.2f", stripped);
+        return String.format(Locale.ENGLISH, "%,.2f", stripped);
     }
 }

@@ -29,6 +29,9 @@ import javafx.scene.shape.SVGPath;
 
 public class FriendRequestsController {
 
+    // The screen number this page was built with (see Navigator.stillOn)
+    private final int page = Navigator.page();
+
     @FXML private HBox errorBanner;
     @FXML private Label errorLabel;
     @FXML private HBox mainSplit;
@@ -186,7 +189,7 @@ public class FriendRequestsController {
         receivedHeader.setText("RECEIVED · " + received.size());
         sentHeader.setText("SENT · " + sent.size());
 
-        if (Navigator.shell() != null) {
+        if (Navigator.shell() != null && Navigator.stillOn(page)) {
             Navigator.shell().setBadge(Screen.C04_FRIENDS, received.size());
             String reqPart = received.size() == 1 ? "1 request waiting" : received.size() + " requests waiting";
             Navigator.shell().setSubtitle(friendsCount + " friends · " + reqPart);
@@ -322,14 +325,14 @@ public class FriendRequestsController {
             Button trigger,
             HBox rowCard) {
 
-        trigger.setDisable(true);
+        rowCard.setDisable(true); // Accept and Decline together, so only one is sent
 
         ServerConnection.get().send(
                 protocolType,
                 Map.of("request_id", requestId),
                 reply -> {
 
-                    trigger.setDisable(false);
+                    rowCard.setDisable(false);
 
                     if (!reply.isOk()) {
                         showError(reply.getCode(), reply.getData());
