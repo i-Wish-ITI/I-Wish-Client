@@ -5,10 +5,22 @@
 ![Sign in](images/sign-in.png)
 
 1. Ask for the server's address. It is at the top of the server window.
-2. Type it at the bottom of the sign in screen and press Test. Wait for Connected.
+2. At the bottom of the sign in screen keep IP selected, type the address, keep port 5005 and press Test. Wait for Connected.
 3. Type your email and password and press Sign in.
 
 The address is saved on your PC, so you only type it once.
+
+### From another network (ngrok)
+
+If your PC is not on the same network as the server, the server PC can share it with ngrok:
+
+1. On the server PC, start the server, then run `ngrok tcp 5005`. It needs an ngrok account.
+2. ngrok shows an address like `tcp://0.tcp.eu.ngrok.io:12345`. Send it to the others.
+3. On your PC press ngrok at the bottom of the sign in screen, paste the address and press Test.
+
+![Sign in with ngrok](images/sign-in-ngrok.png)
+
+Only the tcp:// address works. An https:// link from `ngrok http` will not connect. The address changes every time ngrok starts again, so paste the new one. To go back, press IP.
 
 If you don't have an account, press Create account. You need a full name, an email and a password of at least 8 characters. The birthday is optional.
 
@@ -23,7 +35,21 @@ If you don't have an account, press Create account. You need a full name, an ema
 
 ## My wishes
 
-(We add this part when the My wishes screens are merged.)
+![My wishes](images/my-wishes.png)
+
+1. Press My wishes, then Add a new wish.
+2. Search the catalog or pick a category, and click the item you want.
+3. Add a note for your friends if you like, for example a colour, a size or a link.
+4. Press Save wish.
+
+![Add a wish](images/wish-editor.png)
+
+Each wish shows how much is collected and how much is left. You never see who chipped in or how much each one paid.
+
+- Edit opens the same form. You can change the price and the note. The price can't be less than what is already collected.
+- The bin button deletes a wish, after asking you first. A wish that friends already chipped in on can't be deleted.
+- You can't add the same item twice.
+- When a wish is fully funded, Edit changes to Watch video.
 
 ## Chip in on a friend's wish
 
@@ -55,13 +81,14 @@ When your own wish is complete, a green card shows at the top of Alerts. Press W
 
 ![Profile](images/profile.png)
 
-Press your name at the bottom left. Here you can change your name, birthday, avatar and password, turn the alert sound on or off, and hide that you are online. The sign out button is next to your name.
+Press your name at the bottom left. Here you can change your name, birthday, avatar and password, turn the alert sound on or off, and hide that you are online. Server connection has the same IP or ngrok choice as the sign in screen. The sign out button is next to your name.
 
 ## If something goes wrong
 
 | You see | Do this |
 |---|---|
-| Can't reach the server | Check the address and the port, and that the server says RUNNING. Both PCs must be on the same network. |
+| Can't reach the server | Check the address and the port, and that the server says RUNNING. Both PCs must be on the same network, or use ngrok. |
+| That is a web link | You pasted an https:// link. Start ngrok with `ngrok tcp 5005` and paste the tcp:// address. |
 | This account is already signed in on another computer | Sign out on the other PC first. |
 | The server was stopped | Wait until the server is started again, then sign in. Nothing is lost. |
 | There is already an account with this email | Use Sign in, or another email. |
