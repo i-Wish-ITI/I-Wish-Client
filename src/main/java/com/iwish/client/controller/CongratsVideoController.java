@@ -71,8 +71,8 @@ public class CongratsVideoController {
         progressFill.maxWidthProperty().bind(progressFill.prefWidthProperty());
 
         // The video area now shrinks with the window, so the MediaView follows its box
-        // instead of staying at its design size. preserveRatio="true" keeps the clip at
-        // 990:600 inside the box and centres it, so the picture never stretches.
+        // instead of staying at its design size. preserveRatio="true" keeps the clip in
+        // shape inside the box and centres it, so the picture never stretches.
         mediaView.fitWidthProperty().bind(videoBox.widthProperty());
         mediaView.fitHeightProperty().bind(videoBox.heightProperty());
 
