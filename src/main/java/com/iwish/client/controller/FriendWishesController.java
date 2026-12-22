@@ -10,6 +10,7 @@ import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Avatars;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
+import com.iwish.client.util.ItemImages;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
@@ -67,6 +68,8 @@ public class FriendWishesController {
     @FXML private Label birthdayChip;
     @FXML private Button chatBtn;
     @FXML private Label privacyNote;
+    private static final double CARD_MIN_WIDTH = 270;
+
     @FXML private GridPane wishesGrid;
     @FXML private VBox emptyCard;
     @FXML private Label emptyTitle;
@@ -78,8 +81,9 @@ public class FriendWishesController {
     @FXML
     private void initialize() {
         wishesGrid.widthProperty().addListener((obs, oldW, newW) -> {
-            int cols = newW.doubleValue() < 560 ? 1 : 2;
-            applyColumns(cols);
+            if (columns(oldW.doubleValue()) != columns(newW.doubleValue())) {
+                layOutCards();
+            }
         });
 
         pushListener = this::onPush;
@@ -281,14 +285,26 @@ public class FriendWishesController {
         emptyCard.setVisible(false);
         emptyCard.setManaged(false);
 
-        int cols = wishesGrid.getWidth() < 560 && wishesGrid.getWidth() > 0 ? 1 : 2;
-        applyColumns(cols);
-
         for (int i = 0; i < items.size(); i++) {
             JsonObject wish = items.get(i).getAsJsonObject();
             VBox card = buildWishCard(wish, gen);
-            wishesGrid.add(card, i % cols, i / cols);
+            wishesGrid.getChildren().add(card);
         }
+        layOutCards();
+    }
+
+    /** Puts the cards in as many equal columns as fit. */
+    private void layOutCards() {
+        int cols = columns(wishesGrid.getWidth());
+        applyColumns(cols);
+        for (int i = 0; i < wishesGrid.getChildren().size(); i++) {
+            GridPane.setConstraints(wishesGrid.getChildren().get(i), i % cols, i / cols);
+        }
+    }
+
+    private int columns(double width) {
+        int fit = (int) ((width + wishesGrid.getHgap()) / (CARD_MIN_WIDTH + wishesGrid.getHgap()));
+        return Math.max(1, Math.min(4, fit));
     }
 
     private VBox buildWishCard(JsonObject wish, int gen) {
@@ -341,13 +357,7 @@ public class FriendWishesController {
         media.setClip(clip);
 
         ImageView imgView = new ImageView();
-        imgView.setManaged(false);
-        imgView.setPreserveRatio(false);
-        imgView.setSmooth(true);
-        imgView.setX(0);
-        imgView.setY(0);
-        imgView.fitWidthProperty().bind(media.widthProperty());
-        imgView.fitHeightProperty().bind(media.heightProperty());
+        ItemImages.fit(media, imgView);
         media.getChildren().add(imgView);
         loadImageIfNeeded(imagePath, imgView, gen);
 

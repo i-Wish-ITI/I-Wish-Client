@@ -7,11 +7,9 @@ import com.iwish.client.util.Avatars;
 import com.iwish.client.util.ItemImages;
 import com.iwish.client.util.Screen;
 import javafx.fxml.FXML;
-import javafx.geometry.Rectangle2D;
 import javafx.scene.Node;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -54,9 +52,7 @@ public class WishCardController {
 
     @FXML
     private void initialize() {
-        image.fitWidthProperty().bind(media.widthProperty());
-        media.widthProperty().addListener((o, a, b) -> crop());
-        image.imageProperty().addListener((o, a, b) -> crop());
+        ItemImages.fit(media, image);
         Rectangle clip = new Rectangle();
         clip.setArcWidth(28);
         clip.setArcHeight(28);
@@ -145,16 +141,6 @@ public class WishCardController {
 
     static String egp(BigDecimal value) {
         return "EGP " + new DecimalFormat("#,##0.##", DecimalFormatSymbols.getInstance(Locale.ENGLISH)).format(value);
-    }
-
-    // The pictures are square and the card is wide, so show the middle part
-    private void crop() {
-        Image img = image.getImage();
-        if (img == null || media.getWidth() <= 0) {
-            return;
-        }
-        double height = Math.min(img.getHeight(), img.getWidth() * image.getFitHeight() / media.getWidth());
-        image.setViewport(new Rectangle2D(0, (img.getHeight() - height) / 2, img.getWidth(), height));
     }
 
     static void show(Node node, boolean visible) {

@@ -105,4 +105,4 @@ Clients shows who is connected and who has registered. Kick disconnects a client
 
 ![Catalog](images/server-catalog.png)
 
-Catalog shows the items people can wish for. To add one, fill in the name, category and price on the right and press Add item. Import from web adds products from a web service with their pictures. It needs internet on the server PC, and pressing it again only adds new ones.
+Catalog shows the items people can wish for. To add one, fill in the name, category and price on the right and press Add item. Choose picture adds a PNG or JPG photo to the item, and the pen on a row lets you change it later. Import from web adds products from a web service with their pictures. It needs internet on the server PC, and pressing it again only adds new ones.

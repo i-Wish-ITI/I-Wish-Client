@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
@@ -35,7 +36,7 @@
 
             <!-- Friend header strip -->
             <HBox styleClass="card, card-pad" alignment="CENTER_LEFT" spacing="14.0">
-                <Button text="Back to friends" styleClass="btn-ghost, btn-sm" onAction="#backToFriends">
+                <Button text="Back to friends" styleClass="btn-ghost, btn-sm" minWidth="-Infinity" onAction="#backToFriends">
                     <graphic>
                         <StackPane styleClass="i16" mouseTransparent="true">
                             <Group>
@@ -52,17 +53,17 @@
                     <Label styleClass="avatar-initial" text="?" style="-fx-font-size: 18px;"/>
                 </StackPane>
 
-                <VBox spacing="1.0" minWidth="0.0">
-                    <Label fx:id="friendName" text="Friend" styleClass="bold"/>
-                    <Label fx:id="friendEmail" text="" styleClass="muted, small"/>
-                </VBox>
+                <!-- The birthday goes under the name when the window is small -->
+                <FlowPane hgap="14.0" vgap="6.0" rowValignment="CENTER" minWidth="0.0" HBox.hgrow="ALWAYS">
+                    <VBox spacing="1.0">
+                        <Label fx:id="friendName" text="Friend" styleClass="bold"/>
+                        <Label fx:id="friendEmail" text="" styleClass="muted, small"/>
+                    </VBox>
+                    <Label fx:id="birthdayChip" text="" styleClass="chip, chip-gold"
+                           visible="false" managed="false"/>
+                </FlowPane>
 
-                <Region HBox.hgrow="ALWAYS"/>
-
-                <Label fx:id="birthdayChip" text="" styleClass="chip, chip-gold"
-                       visible="false" managed="false"/>
-
-                <Button fx:id="chatBtn" text="Chat" styleClass="btn-ghost, btn-sm" onAction="#openChat">
+                <Button fx:id="chatBtn" text="Chat" styleClass="btn-ghost, btn-sm" minWidth="-Infinity" onAction="#openChat">
                     <graphic>
                         <StackPane styleClass="i16" mouseTransparent="true">
                             <Group>
