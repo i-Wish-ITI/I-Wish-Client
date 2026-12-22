@@ -89,7 +89,7 @@ Press your name at the bottom left. Here you can change your name, birthday, ava
 |---|---|
 | Can't reach the server | Check the address and the port, and that the server says RUNNING. Both PCs must be on the same network, or use ngrok. |
 | That is a web link | You pasted an https:// link. Start ngrok with `ngrok tcp 5005` and paste the tcp:// address. |
-| This account is already signed in on another computer | Sign out on the other PC first. |
+| This account is already signed in on another computer | Sign out on the other PC first. If that PC lost its network, wait 15 seconds and try again. |
 | The server was stopped | Wait until the server is started again, then sign in. Nothing is lost. |
 | There is already an account with this email | Use Sign in, or another email. |
 
@@ -105,4 +105,4 @@ Clients shows who is connected and who has registered. Kick disconnects a client
 
 ![Catalog](images/server-catalog.png)
 
-Catalog shows the items people can wish for. To add one, fill in the name, category and price on the right and press Add item.
+Catalog shows the items people can wish for. To add one, fill in the name, category and price on the right and press Add item. Import from web adds products from a web service with their pictures. It needs internet on the server PC, and pressing it again only adds new ones.
