@@ -92,7 +92,7 @@
                         <VBox fx:id="receivedEmpty" styleClass="card, empty-card" visible="false" managed="false">
                             <Label text="No incoming requests" styleClass="h3"/>
                             <Label text="When someone sends you a request, it will appear here."
-                                   styleClass="muted, small"/>
+                                   styleClass="muted, small" wrapText="true" textAlignment="CENTER"/>
                         </VBox>
                     </VBox>
 
@@ -102,7 +102,7 @@
                         <VBox fx:id="sentEmpty" styleClass="card, empty-card" visible="false" managed="false">
                             <Label text="No sent requests" styleClass="h3"/>
                             <Label text="Search for people to invite them as friends."
-                                   styleClass="muted, small"/>
+                                   styleClass="muted, small" wrapText="true" textAlignment="CENTER"/>
                         </VBox>
                     </VBox>
 

@@ -63,6 +63,12 @@ public class FriendRequestsController {
             leftPane.setPrefWidth(compact ? 0 : 310.0);
         });
 
+        receivedList.widthProperty().addListener((obs, oldW, newW) -> {
+            if (isNarrow(oldW.doubleValue()) != isNarrow(newW.doubleValue())) {
+                Platform.runLater(this::renderAll); // not in the middle of a layout
+            }
+        });
+
         pushListener = this::onPush;
         ServerConnection.get().addPushListener(pushListener);
         leftList.sceneProperty().addListener((obs, oldScene, newScene) -> {
@@ -263,9 +269,6 @@ public class FriendRequestsController {
             email.getStyleClass().addAll("muted", "small");
             info.getChildren().addAll(name, email);
 
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
-
             Button acceptBtn = new Button("Accept");
             acceptBtn.getStyleClass().addAll("btn-mint", "btn-sm");
             SVGPath check = new SVGPath();
@@ -280,7 +283,7 @@ public class FriendRequestsController {
             declineBtn.getStyleClass().addAll("btn-ghost", "btn-sm");
             declineBtn.setOnAction(e -> sendRequestAction(Protocol.DECLINE_REQUEST, item.requestId, declineBtn, card));
 
-            card.getChildren().addAll(avatar, info, spacer, acceptBtn, declineBtn);
+            fillCard(card, avatar, info, acceptBtn, declineBtn);
             receivedList.getChildren().add(card);
         }
     }
@@ -303,9 +306,6 @@ public class FriendRequestsController {
             email.getStyleClass().addAll("muted", "small");
             info.getChildren().addAll(name, email);
 
-            Region spacer = new Region();
-            HBox.setHgrow(spacer, javafx.scene.layout.Priority.ALWAYS);
-
             Label pendingChip = new Label("Pending");
             pendingChip.getStyleClass().addAll("chip", "chip-gold");
 
@@ -313,12 +313,32 @@ public class FriendRequestsController {
             cancelBtn.getStyleClass().addAll("btn-ghost", "btn-sm");
             cancelBtn.setOnAction(e -> sendRequestAction(Protocol.CANCEL_REQUEST, item.requestId, cancelBtn, card));
 
-            card.getChildren().addAll(avatar, info, spacer, pendingChip, cancelBtn);
+            fillCard(card, avatar, info, pendingChip, cancelBtn);
             sentList.getChildren().add(card);
         }
     }
 
-    
+    /** The buttons go at the end of the card, or under the name when the card is small. */
+    private void fillCard(HBox card, StackPane avatar, VBox info, Region first, Region second) {
+        HBox actions = new HBox(10.0, first, second);
+        actions.setAlignment(Pos.CENTER_LEFT);
+        first.setMinWidth(Region.USE_PREF_SIZE);
+        second.setMinWidth(Region.USE_PREF_SIZE);
+        info.setMinWidth(0.0);
+        HBox.setHgrow(info, javafx.scene.layout.Priority.ALWAYS);
+        card.getChildren().addAll(avatar, info);
+        if (isNarrow(receivedList.getWidth())) {
+            info.setSpacing(8.0);
+            info.getChildren().add(actions);
+        } else {
+            card.getChildren().add(actions);
+        }
+    }
+
+    private static boolean isNarrow(double width) {
+        return width > 0 && width < 400;
+    }
+
     private void sendRequestAction(
             String protocolType,
             int requestId,
