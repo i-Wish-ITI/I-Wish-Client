@@ -6,6 +6,7 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.ScrollPane?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
@@ -96,58 +97,58 @@
                                 <Label styleClass="avatar-initial" text="?" style="-fx-font-size: 28px;"/>
                             </StackPane>
                             <VBox spacing="10.0" HBox.hgrow="ALWAYS" minWidth="0.0">
-                                <HBox alignment="CENTER_LEFT" spacing="10.0">
+                                <FlowPane hgap="10.0" vgap="6.0" rowValignment="CENTER" minWidth="0.0">
                                     <Label fx:id="friendName" text="Select a friend" styleClass="h1"/>
                                     <Label fx:id="onlineChip" text="Online" styleClass="chip, chip-mint"
                                            visible="false" managed="false"/>
-                                </HBox>
-                                <HBox spacing="8.0" alignment="CENTER_LEFT">
+                                </FlowPane>
+                                <FlowPane hgap="8.0" vgap="6.0" rowValignment="CENTER" minWidth="0.0">
                                     <Label fx:id="birthdayChip" text="" styleClass="chip, chip-gold"
                                            visible="false" managed="false"/>
                                     <Label fx:id="wishCountChip" text="" styleClass="chip, chip-lilac"
                                            visible="false" managed="false"/>
-                                </HBox>
-                                <HBox spacing="8.0" alignment="CENTER_LEFT">
-                                    <Button fx:id="messageBtn" text="Message"
-                                        minWidth="-Infinity"
-                                        styleClass="btn-ghost, btn-sm, btn-compact"
-                                        onAction="#messageFriend">
-                                        <graphic>
-                                            <StackPane styleClass="i16" mouseTransparent="true">
-                                                <Group>
-                                                    <SVGPath content="M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"
-                                                             scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
-                                                </Group>
-                                            </StackPane>
-                                        </graphic>
-                                    </Button>
-                                    <Button fx:id="secretPlansBtn" text="Secret plans"
-                                        minWidth="-Infinity"
-                                        styleClass="btn-gold, btn-sm, btn-compact"
-                                        onAction="#openSecretPlans">
-                                        <graphic>
-                                            <StackPane styleClass="i16" mouseTransparent="true">
-                                                <Group>
-                                                    <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M8 11v-4a4 4 0 0 1 8 0v4"
-                                                             scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
-                                                </Group>
-                                            </StackPane>
-                                        </graphic>
-                                    </Button>
-                                    <Region HBox.hgrow="ALWAYS"/>
-                                    <Button fx:id="removeFriendBtn" styleClass="btn-ghost, btn-quiet, btn-icon, btn-sm"
-                                            onAction="#removeFriend">
-                                        <graphic>
-                                            <StackPane styleClass="i16" mouseTransparent="true">
-                                                <Group>
-                                                    <SVGPath content="M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85 M9 7a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"
-                                                             scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
-                                                </Group>
-                                            </StackPane>
-                                        </graphic>
-                                    </Button>
-                                </HBox>
+                                </FlowPane>
                             </VBox>
+                        </HBox>
+                        <HBox spacing="8.0" alignment="CENTER_LEFT">
+                            <Button fx:id="messageBtn" text="Message"
+                                minWidth="-Infinity"
+                                styleClass="btn-ghost, btn-sm, btn-compact"
+                                onAction="#messageFriend">
+                                <graphic>
+                                    <StackPane styleClass="i16" mouseTransparent="true">
+                                        <Group>
+                                            <SVGPath content="M8 9h8 M8 13h6 M18 4a3 3 0 0 1 3 3v8a3 3 0 0 1 -3 3h-5l-5 3v-3h-2a3 3 0 0 1 -3 -3v-8a3 3 0 0 1 3 -3h12z"
+                                                     scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                                        </Group>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
+                            <Button fx:id="secretPlansBtn" text="Secret plans"
+                                minWidth="-Infinity"
+                                styleClass="btn-gold, btn-sm, btn-compact"
+                                onAction="#openSecretPlans">
+                                <graphic>
+                                    <StackPane styleClass="i16" mouseTransparent="true">
+                                        <Group>
+                                            <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M8 11v-4a4 4 0 0 1 8 0v4"
+                                                     scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                                        </Group>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
+                            <Region HBox.hgrow="ALWAYS"/>
+                            <Button fx:id="removeFriendBtn" styleClass="btn-ghost, btn-quiet, btn-icon, btn-sm"
+                                    onAction="#removeFriend">
+                                <graphic>
+                                    <StackPane styleClass="i16" mouseTransparent="true">
+                                        <Group>
+                                            <SVGPath content="M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85 M9 7a4 4 0 1 0 0 8a4 4 0 0 0 0 -8z M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"
+                                                     scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                                        </Group>
+                                    </StackPane>
+                                </graphic>
+                            </Button>
                         </HBox>
                     </VBox>
 
@@ -160,13 +161,11 @@
 
                     <!-- Featured wish card -->
                     <VBox fx:id="featuredWishCard" styleClass="card, wish-card" visible="false" managed="false">
-                        <StackPane fx:id="featuredMedia" minHeight="200.0" prefHeight="210.0"
+                        <StackPane fx:id="featuredMedia" minWidth="0.0" minHeight="210.0" prefHeight="210.0" maxHeight="210.0"
                                 styleClass="media-tint">
 
                          <!-- Featured wish image -->
                          <ImageView fx:id="featuredImage"
-                                    fitHeight="210.0"
-                                    preserveRatio="false"
                                     smooth="true"/>
 
                          <!-- Category label -->

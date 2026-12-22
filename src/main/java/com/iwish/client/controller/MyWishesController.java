@@ -7,6 +7,7 @@ import com.iwish.client.net.Message;
 import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.GiftVideo;
+import com.iwish.client.util.ItemImages;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
 import java.io.ByteArrayInputStream;
@@ -25,6 +26,7 @@ import javafx.fxml.FXML;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Group;
+import javafx.scene.Node;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
@@ -56,6 +58,8 @@ public class MyWishesController {
     @FXML private HBox surpriseBanner;
     @FXML private HBox errorBanner;
     @FXML private Label errorLabel;
+    private static final double CARD_MIN_WIDTH = 242;
+
     @FXML private FlowPane wishGrid;
     @FXML private VBox emptyState;
 
@@ -66,6 +70,8 @@ public class MyWishesController {
 
     @FXML
     private void initialize() {
+        wishGrid.widthProperty().addListener((o, a, b) -> sizeCards());
+
         pushListener = this::onPush;
         ServerConnection.get().addPushListener(pushListener);
         wishGrid.sceneProperty().addListener((obs, oldScene, newScene) -> {
@@ -148,17 +154,28 @@ public class MyWishesController {
         if (!wishes.isEmpty()) {
             wishGrid.getChildren().add(buildAddTile()); // the empty card has its own button
         }
+        sizeCards();
+    }
+
+    /** Makes the cards share the row, so there is no empty space at the end of it. */
+    private void sizeCards() {
+        double gap = wishGrid.getHgap();
+        double width = wishGrid.getWidth();
+        int columns = Math.max(1, (int) ((width + gap) / (CARD_MIN_WIDTH + gap)));
+        double cardWidth = Math.max(CARD_MIN_WIDTH, Math.floor((width - gap * (columns - 1)) / columns));
+        for (Node card : wishGrid.getChildren()) {
+            Region r = (Region) card;
+            r.setMinWidth(cardWidth);
+            r.setPrefWidth(cardWidth);
+            r.setMaxWidth(cardWidth);
+        }
     }
 
     private VBox buildWishCard(JsonObject wish, int gen) {
-        final double cardWidth = 242.0;
         final double mediaHeight = 168.0;
 
         VBox card = new VBox(14.0);
         card.getStyleClass().addAll("card", "wish-card");
-        card.setPrefWidth(cardWidth);
-        card.setMinWidth(cardWidth);
-        card.setMaxWidth(cardWidth);
 
         int wishId = getInt(wish, "id", 0);
         String name = getString(wish, "name", "Untitled wish");
@@ -176,9 +193,9 @@ public class MyWishesController {
         // Media slot with placeholder + category & status chips
         StackPane media = new StackPane();
         media.getStyleClass().add("media-tint");
-        media.setPrefSize(cardWidth - 20.0, mediaHeight);
+        media.setPrefHeight(mediaHeight);
         media.setMinSize(0.0, mediaHeight);
-        media.setMaxSize(cardWidth - 20.0, mediaHeight);
+        media.setMaxHeight(mediaHeight);
 
         Rectangle clip = new Rectangle();
         clip.widthProperty().bind(media.widthProperty());
@@ -192,13 +209,7 @@ public class MyWishesController {
         media.getChildren().add(placeholder);
 
         ImageView imageView = new ImageView();
-        imageView.setManaged(false);
-        imageView.setPreserveRatio(false);
-        imageView.setSmooth(true);
-        imageView.setY(0);
-        imageView.setX(0);
-        imageView.fitWidthProperty().bind(media.widthProperty());
-        imageView.fitHeightProperty().bind(media.heightProperty());
+        ItemImages.fit(media, imageView);
         media.getChildren().add(imageView);
         loadWishImage(imagePath, imageView, placeholder, gen);
 
@@ -331,9 +342,7 @@ public class MyWishesController {
     private VBox buildAddTile() {
         VBox tile = new VBox(10.0);
         tile.getStyleClass().add("add-tile");
-        tile.setPrefSize(262.0, 336.0);
-        tile.setMinWidth(240.0);
-        tile.setMaxWidth(285.0);
+        tile.setPrefHeight(336.0);
         tile.setOnMouseClicked(e -> openAddWish());
 
         StackPane circle = new StackPane();

@@ -8,6 +8,7 @@ import com.iwish.client.net.Protocol;
 import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
+import com.iwish.client.util.ItemImages;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -245,10 +246,7 @@ public class WishEditorController {
             media.getChildren().add(placeholder);
 
             ImageView imgView = new ImageView();
-            imgView.setFitWidth(136.0);
-            imgView.setFitHeight(104.0);
-            imgView.setPreserveRatio(false);
-            imgView.setSmooth(true);
+            ItemImages.fit(media, imgView);
             media.getChildren().add(imgView);
             loadCatalogImage(imagePath, imgView, placeholder);
 

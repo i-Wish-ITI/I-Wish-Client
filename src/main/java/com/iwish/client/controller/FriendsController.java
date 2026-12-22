@@ -10,6 +10,7 @@ import com.iwish.client.net.ServerConnection;
 import com.iwish.client.util.Avatars;
 import com.iwish.client.util.Navigator;
 import com.iwish.client.util.Screen;
+import com.iwish.client.util.ItemImages;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -92,9 +93,7 @@ public class FriendsController {
 
     @FXML
     private void initialize() {
-        featuredImage.fitWidthProperty().bind(featuredMedia.widthProperty());
-        featuredImage.setFitHeight(210);
-        featuredImage.setPreserveRatio(false);
+        ItemImages.fit(featuredMedia, featuredImage);
         mainSplit.widthProperty().addListener((obs, oldW, newW) -> {
             boolean compact = newW.doubleValue() < 640;
             leftPane.setMaxWidth(compact ? Double.MAX_VALUE : 350.0);

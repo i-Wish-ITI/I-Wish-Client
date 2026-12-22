@@ -15,7 +15,7 @@
 
 <VBox fx:controller="com.iwish.client.controller.WishCardController" styleClass="iw, card, wish-card" prefWidth="270.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../css/theme.css">
     <StackPane fx:id="media" styleClass="media-tint" minWidth="0.0" minHeight="190.0" prefHeight="190.0" maxHeight="190.0">
-        <ImageView fx:id="image" fitHeight="190.0" pickOnBounds="true"/>
+        <ImageView fx:id="image" pickOnBounds="true"/>
         <HBox fx:id="categoryChip" styleClass="chip, chip-white, cat-tech" StackPane.alignment="TOP_LEFT" minWidth="-Infinity" maxWidth="-Infinity" maxHeight="-Infinity">
             <StackPane.margin>
                 <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
@@ -46,7 +46,7 @@
     </StackPane>
     <VBox styleClass="card-body" spacing="10.0">
         <HBox alignment="CENTER_LEFT" spacing="8.0">
-            <Label fx:id="name" text="Wireless headphones" styleClass="h3" minWidth="0.0" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+            <Label fx:id="name" text="Wireless headphones" styleClass="h3" wrapText="true" minWidth="0.0" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
             <Label fx:id="price" text="EGP 1,200" styleClass="price" minWidth="-Infinity"/>
         </HBox>
         <StackPane fx:id="track" styleClass="track" alignment="CENTER_LEFT" minHeight="10.0" prefHeight="10.0" maxHeight="10.0" minWidth="0.0">
