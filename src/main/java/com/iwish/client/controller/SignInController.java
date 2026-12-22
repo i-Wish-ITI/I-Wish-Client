@@ -18,6 +18,19 @@ public class SignInController extends AuthForm {
     @FXML private ToggleButton signInTab;
     @FXML private TextField email;
 
+    /** The last email that signed in, so after a server stop you only type the password. */
+    private static String lastEmail = "";
+
+    @Override
+    protected void setUp() {
+        email.setText(lastEmail);
+    }
+
+    @Override
+    protected String busyText() {
+        return "Signing in...";
+    }
+
     @FXML
     private void stayHere() {
         signInTab.setSelected(true); // clicking the open tab should not unselect it
@@ -48,6 +61,7 @@ public class SignInController extends AuthForm {
 
     private void onReply(Message reply, String mail) {
         if (reply.isOk()) {
+            lastEmail = mail;
             JsonObject d = reply.getData();
             // unread comes with the notifications part of the server, 0 until then
             int unread = d.has("unread") ? d.get("unread").getAsInt() : 0;

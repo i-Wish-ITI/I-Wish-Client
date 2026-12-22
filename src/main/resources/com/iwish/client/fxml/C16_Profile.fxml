@@ -1,5 +1,178 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.DatePicker?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.PasswordField?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false" prefWidth="856.0" prefHeight="615.0" stylesheets="@../css/theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.iwish.client.controller.ProfileController">
+    <fx:define>
+        <ToggleGroup fx:id="addressMode"/>
+    </fx:define>
+    <content>
+        <VBox fx:id="page" styleClass="content" spacing="22.0">
+        <HBox fx:id="columns" spacing="22.0" alignment="TOP_LEFT">
+            <!-- My profile -->
+            <VBox styleClass="card, card-pad" spacing="16.0" minWidth="320.0" HBox.hgrow="ALWAYS">
+                <padding>
+                    <Insets top="23.0" right="23.0" bottom="23.0" left="23.0"/>
+                </padding>
+                <HBox alignment="CENTER_LEFT" spacing="16.0">
+                    <StackPane minWidth="64.0" prefWidth="64.0" maxWidth="64.0" minHeight="64.0" prefHeight="64.0" maxHeight="64.0">
+                        <Circle radius="32.0" styleClass="ring-gold"/>
+                        <StackPane fx:id="avatar" minWidth="58.0" maxWidth="58.0" minHeight="58.0" maxHeight="58.0">
+                            <Circle radius="29.0" fill="#FF6B57"/>
+                            <Label styleClass="avatar-initial" text="?" style="-fx-font-size: 24px;"/>
+                        </StackPane>
+                    </StackPane>
+                    <VBox spacing="2.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                        <Label fx:id="nameTitle" text="Name" styleClass="h2"/>
+                        <Label fx:id="emailText" text="email" styleClass="muted, small" wrapText="true" minHeight="-Infinity"/>
+                    </VBox>
+                    <Button fx:id="avatarButton" text="Change avatar" styleClass="btn-ghost, btn-sm" minWidth="-Infinity" onAction="#toggleAvatars">
+                        <graphic>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2 M7 9l5 -5l5 5 M12 4l0 12" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                    </Button>
+                </HBox>
+                <HBox fx:id="avatarPicker" spacing="10.0" alignment="CENTER_LEFT" visible="false" managed="false"/>
+                <GridPane hgap="14.0" vgap="6.0">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50.0"/>
+                        <ColumnConstraints percentWidth="50.0"/>
+                    </columnConstraints>
+                    <Label text="Full name" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="Birthday" styleClass="field-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <TextField fx:id="name" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <DatePicker fx:id="birthday" promptText="Not set" maxWidth="1.7976931348623157E308" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                </GridPane>
+                <HBox alignment="CENTER_LEFT" spacing="14.0">
+                    <Button fx:id="saveButton" text="Save profile" styleClass="btn-primary" minWidth="-Infinity" onAction="#saveProfile">
+                        <graphic>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M5 12l5 5l10 -10" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                    </Button>
+                    <Label fx:id="profileMessage" styleClass="small, xbold" wrapText="true" minWidth="0.0"/>
+                </HBox>
+                <Region styleClass="divider"/>
+                <Label text="Change password" styleClass="h3"/>
+                <GridPane hgap="14.0" vgap="6.0">
+                    <columnConstraints>
+                        <ColumnConstraints percentWidth="50.0"/>
+                        <ColumnConstraints percentWidth="50.0"/>
+                    </columnConstraints>
+                    <Label text="Old password" styleClass="field-label" GridPane.columnIndex="0" GridPane.rowIndex="0"/>
+                    <Label text="New password (min 8)" styleClass="field-label" GridPane.columnIndex="1" GridPane.rowIndex="0"/>
+                    <PasswordField fx:id="oldPassword" GridPane.columnIndex="0" GridPane.rowIndex="1"/>
+                    <PasswordField fx:id="newPassword" GridPane.columnIndex="1" GridPane.rowIndex="1"/>
+                </GridPane>
+                <HBox alignment="CENTER_LEFT" spacing="14.0">
+                    <Button fx:id="passwordButton" text="Change password" styleClass="btn-ghost" minWidth="-Infinity" onAction="#changePassword">
+                        <graphic>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                    </Button>
+                    <Label fx:id="passwordMessage" styleClass="small, xbold" wrapText="true" minWidth="0.0"/>
+                </HBox>
+            </VBox>
+            <!-- Settings (moves under My profile on a small window) -->
+            <VBox fx:id="settingsCard" styleClass="card, card-pad" spacing="14.0" minWidth="260.0" prefWidth="300.0" maxWidth="300.0">
+                <padding>
+                    <Insets top="23.0" right="23.0" bottom="23.0" left="23.0"/>
+                </padding>
+                <Label text="Settings" styleClass="h3"/>
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <VBox spacing="1.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                        <Label text="Show online lamp to friends" styleClass="bold" wrapText="true" minHeight="-Infinity"/>
+                        <Label text="Saved on the server" styleClass="muted, tiny"/>
+                    </VBox>
+                    <ToggleButton fx:id="showOnline" styleClass="switch" accessibleText="Show online lamp to friends" onAction="#showOnlineChanged">
+                        <graphic>
+                            <Circle radius="9.0" styleClass="switch-thumb"/>
+                        </graphic>
+                    </ToggleButton>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <VBox spacing="1.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                        <Label text="Sound on new alerts" styleClass="bold" wrapText="true" minHeight="-Infinity"/>
+                        <Label text="This PC only" styleClass="muted, tiny"/>
+                    </VBox>
+                    <ToggleButton fx:id="sound" styleClass="switch" accessibleText="Sound on new alerts">
+                        <graphic>
+                            <Circle radius="9.0" styleClass="switch-thumb"/>
+                        </graphic>
+                    </ToggleButton>
+                </HBox>
+                <HBox alignment="CENTER_LEFT" spacing="12.0">
+                    <VBox spacing="1.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                        <Label text="Play congratulation videos right away" styleClass="bold" wrapText="true" minHeight="-Infinity"/>
+                        <Label text="This PC only" styleClass="muted, tiny"/>
+                    </VBox>
+                    <ToggleButton fx:id="videos" styleClass="switch" accessibleText="Play congratulation videos right away">
+                        <graphic>
+                            <Circle radius="9.0" styleClass="switch-thumb"/>
+                        </graphic>
+                    </ToggleButton>
+                </HBox>
+                <Region styleClass="divider"/>
+                <Label text="Server connection" styleClass="h3"/>
+                <HBox styleClass="segmented">
+                    <ToggleButton fx:id="ipMode" text="IP" styleClass="segment" toggleGroup="$addressMode" selected="true" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+                    <ToggleButton fx:id="ngrokMode" text="ngrok" styleClass="segment" toggleGroup="$addressMode" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+                </HBox>
+                <HBox fx:id="ipFields" spacing="10.0">
+                    <VBox spacing="6.0" minWidth="0.0" HBox.hgrow="ALWAYS">
+                        <Label text="Server address" styleClass="field-label"/>
+                        <TextField fx:id="host"/>
+                    </VBox>
+                    <VBox spacing="6.0" minWidth="80.0" prefWidth="80.0" maxWidth="80.0">
+                        <Label text="Port" styleClass="field-label"/>
+                        <TextField fx:id="port"/>
+                    </VBox>
+                </HBox>
+                <VBox fx:id="ngrokFields" spacing="6.0" managed="false" visible="false">
+                    <Label text="ngrok address" styleClass="field-label"/>
+                    <TextField fx:id="ngrok"/>
+                    <Label text="For a client on another network: run &quot;ngrok tcp 5005&quot; on the server PC and paste the tcp:// address it shows." styleClass="muted, tiny" wrapText="true" minHeight="-Infinity"/>
+                </VBox>
+                <Label text="Saved on this PC with your preferences and used the next time you sign in. No user data is stored here." styleClass="muted, tiny" wrapText="true" minHeight="-Infinity"/>
+                <Button text="Sign out" styleClass="btn-danger" maxWidth="1.7976931348623157E308" onAction="#signOut">
+                    <graphic>
+                        <StackPane styleClass="i18" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2 M9 12h12l-3 -3 M18 15l3 -3" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                    </graphic>
+                </Button>
+            </VBox>
+        </HBox>
+        </VBox>
+    </content>
+</ScrollPane>

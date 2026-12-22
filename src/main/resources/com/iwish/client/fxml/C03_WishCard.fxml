@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Tooltip?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
+
+<VBox fx:controller="com.iwish.client.controller.WishCardController" styleClass="iw, card, wish-card" prefWidth="270.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" stylesheets="@../css/theme.css">
+    <StackPane fx:id="media" styleClass="media-tint" minWidth="0.0" minHeight="190.0" prefHeight="190.0" maxHeight="190.0">
+        <ImageView fx:id="image" fitHeight="190.0" pickOnBounds="true"/>
+        <HBox fx:id="categoryChip" styleClass="chip, chip-white, cat-tech" StackPane.alignment="TOP_LEFT" minWidth="-Infinity" maxWidth="-Infinity" maxHeight="-Infinity">
+            <StackPane.margin>
+                <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+            </StackPane.margin>
+            <Label fx:id="categoryText" text="Tech"/>
+        </HBox>
+        <HBox fx:id="soonChip" styleClass="chip, ichip, chip-dark" StackPane.alignment="TOP_RIGHT" minWidth="-Infinity" maxWidth="-Infinity" maxHeight="-Infinity">
+            <StackPane.margin>
+                <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+            </StackPane.margin>
+            <StackPane styleClass="i14" mouseTransparent="true">
+                <Group>
+                    <SVGPath content="M3 20h18v-8a3 3 0 0 0 -3 -3h-12a3 3 0 0 0 -3 3v8z M3 15c1.5 0 2 -1.5 3 -1.5s1.5 1.5 3 1.5s1.5 -1.5 3 -1.5s1.5 1.5 3 1.5s1.5 -1.5 3 -1.5s1.5 1.5 3 1.5 M12 4v3" scaleX="0.5833" scaleY="0.5833" styleClass="ico"/>
+                </Group>
+            </StackPane>
+            <Label fx:id="soonText" text="in 5 days"/>
+        </HBox>
+        <HBox fx:id="forChip" styleClass="chip, chip-white, chip-for" alignment="CENTER_LEFT" StackPane.alignment="BOTTOM_LEFT" minWidth="-Infinity" maxWidth="-Infinity" maxHeight="-Infinity">
+            <StackPane.margin>
+                <Insets top="12.0" right="12.0" bottom="12.0" left="12.0"/>
+            </StackPane.margin>
+            <StackPane fx:id="ownerAvatar" minWidth="24.0" prefWidth="24.0" maxWidth="24.0" minHeight="24.0" prefHeight="24.0" maxHeight="24.0">
+                <Circle radius="12.0" fill="#7B61FF"/>
+                <Label styleClass="avatar-initial" text="S" style="-fx-font-size: 10px;"/>
+            </StackPane>
+            <Label fx:id="forText" text="for Sara"/>
+        </HBox>
+    </StackPane>
+    <VBox styleClass="card-body" spacing="10.0">
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Label fx:id="name" text="Wireless headphones" styleClass="h3" minWidth="0.0" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS"/>
+            <Label fx:id="price" text="EGP 1,200" styleClass="price" minWidth="-Infinity"/>
+        </HBox>
+        <StackPane fx:id="track" styleClass="track" alignment="CENTER_LEFT" minHeight="10.0" prefHeight="10.0" maxHeight="10.0" minWidth="0.0">
+            <Region fx:id="fill" styleClass="fill-mint" maxWidth="150.0"/>
+        </StackPane>
+        <HBox alignment="CENTER_LEFT" spacing="6.0">
+            <Label fx:id="pct" text="60%" styleClass="xbold, text-mint, small"/>
+            <Label fx:id="mid" text="EGP 480 to go" styleClass="muted, small, bold"/>
+            <Region HBox.hgrow="ALWAYS"/>
+            <Label fx:id="friendsCount" text="2 friends" styleClass="muted, small"/>
+        </HBox>
+        <HBox alignment="CENTER_LEFT" spacing="8.0">
+            <Button fx:id="chipInButton" text="Chip in" styleClass="btn-primary" minWidth="-Infinity" maxWidth="1.7976931348623157E308" HBox.hgrow="ALWAYS" onAction="#chipIn">
+                <graphic>
+                    <StackPane styleClass="i18" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M4 8h16a1 1 0 0 1 1 1v2a1 1 0 0 1 -1 1h-16a1 1 0 0 1 -1 -1v-2a1 1 0 0 1 1 -1z M12 8l0 13 M19 12v7a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-7 M7.5 8a2.5 2.5 0 0 1 0 -5a4.8 8 0 0 1 4.5 5a4.8 8 0 0 1 4.5 -5a2.5 2.5 0 0 1 0 5" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+            <HBox fx:id="fundedChip" styleClass="chip, ichip, chip-mint" minWidth="-Infinity" maxWidth="1.7976931348623157E308" minHeight="44.0" maxHeight="-Infinity" HBox.hgrow="ALWAYS" visible="false" managed="false">
+                <StackPane styleClass="i14" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M5 12l5 5l10 -10" scaleX="0.5833" scaleY="0.5833" styleClass="ico"/>
+                    </Group>
+                </StackPane>
+                <Label text="Fully funded"/>
+            </HBox>
+            <Button fx:id="planButton" styleClass="btn-icon, btn-gold" onAction="#openPlan" accessibleText="Secret plan with friends">
+                <graphic>
+                    <StackPane styleClass="i18" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M11 16a1 1 0 1 0 2 0a1 1 0 0 0 -2 0 M8 11v-4a4 4 0 1 1 8 0v4" scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+                <tooltip>
+                    <Tooltip text="Secret plan with friends"/>
+                </tooltip>
+            </Button>
+        </HBox>
+    </VBox>
+</VBox>

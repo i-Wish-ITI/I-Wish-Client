@@ -1,5 +1,123 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.Circle?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<ScrollPane styleClass="iw, page-bg" fitToWidth="true" hbarPolicy="NEVER" focusTraversable="false"
+            prefWidth="856.0" prefHeight="615.0"
+            stylesheets="@../css/theme.css"
+            xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="com.iwish.client.controller.FriendRequestsController">
+    <content>
+        <VBox styleClass="content" spacing="20.0">
+            <!-- Inline error / status banner -->
+            <HBox fx:id="errorBanner" styleClass="notice-bar" visible="false" managed="false">
+                <StackPane styleClass="i18" mouseTransparent="true">
+                    <Group>
+                        <SVGPath content="M12 9v4 M12 17h.01 M10.29 3.86l-8.2 14.2a2 2 0 0 0 1.72 3h16.4a2 2 0 0 0 1.72 -3l-8.2 -14.2a2 2 0 0 0 -3.44 0z"
+                                 scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                    </Group>
+                </StackPane>
+                <Label fx:id="errorLabel" text="" wrapText="true" HBox.hgrow="ALWAYS"/>
+                <Button text="Dismiss" styleClass="btn-ghost, btn-sm" onAction="#dismissError"/>
+            </HBox>
+
+            <HBox fx:id="mainSplit" spacing="20.0" VBox.vgrow="ALWAYS">
+                <!-- Left pane: filter, Friends/Requests tabs, combined request rows, Add a friend -->
+                <VBox fx:id="leftPane" styleClass="card, card-pad" spacing="14.0"
+                      minWidth="270.0" prefWidth="310.0" maxWidth="350.0">
+                    <StackPane>
+                        <TextField fx:id="filterField" promptText="Find a friend"
+                                   styleClass="search-field" onKeyReleased="#filterChanged"/>
+                        <HBox alignment="CENTER_LEFT" mouseTransparent="true" pickOnBounds="false">
+                            <padding>
+                                <Insets left="14.0"/>
+                            </padding>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6"
+                                             scaleX="0.75" scaleY="0.75" styleClass="ico, muted-ico"/>
+                                </Group>
+                            </StackPane>
+                        </HBox>
+                    </StackPane>
+
+                    <HBox styleClass="segmented">
+                        <Button fx:id="friendsTab" text="Friends" styleClass="segment"
+                                HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308" onAction="#openFriends"/>
+                        <Button fx:id="requestsTab" text="Requests" styleClass="segment, segment-active"
+                                HBox.hgrow="ALWAYS" maxWidth="1.7976931348623157E308" onAction="#refreshRequests"/>
+                    </HBox>
+
+                    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" minHeight="220.0">
+                        <content>
+                            <VBox fx:id="leftList" spacing="6.0"/>
+                        </content>
+                    </ScrollPane>
+
+                    <Button text="Add a friend" styleClass="btn-ghost"
+                            maxWidth="1.7976931348623157E308" onAction="#addFriend">
+                        <graphic>
+                            <StackPane styleClass="i18" mouseTransparent="true">
+                                <Group>
+                                    <SVGPath content="M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M16 19h6 M19 16v6 M6 21v-2a4 4 0 0 1 4 -4h4"
+                                             scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                                </Group>
+                            </StackPane>
+                        </graphic>
+                    </Button>
+                </VBox>
+
+                <!-- Right pane: Friend requests sections (RECEIVED / SENT) + Find people CTA -->
+                <VBox styleClass="card, card-pad" spacing="18.0" HBox.hgrow="ALWAYS" minWidth="0.0">
+                    <VBox spacing="6.0">
+                        <Label text="Friend requests" styleClass="h2"/>
+                        <Label text="Nobody becomes your friend until they accept. Declined requests are not shown to the sender."
+                               styleClass="muted" wrapText="true"/>
+                    </VBox>
+
+                    <VBox spacing="10.0">
+                        <Label fx:id="receivedHeader" text="RECEIVED · 0" styleClass="overline"/>
+                        <VBox fx:id="receivedList" spacing="10.0"/>
+                        <VBox fx:id="receivedEmpty" styleClass="card, empty-card" visible="false" managed="false">
+                            <Label text="No incoming requests" styleClass="h3"/>
+                            <Label text="When someone sends you a request, it will appear here."
+                                   styleClass="muted, small"/>
+                        </VBox>
+                    </VBox>
+
+                    <VBox spacing="10.0">
+                        <Label fx:id="sentHeader" text="SENT · 0" styleClass="overline"/>
+                        <VBox fx:id="sentList" spacing="10.0"/>
+                        <VBox fx:id="sentEmpty" styleClass="card, empty-card" visible="false" managed="false">
+                            <Label text="No sent requests" styleClass="h3"/>
+                            <Label text="Search for people to invite them as friends."
+                                   styleClass="muted, small"/>
+                        </VBox>
+                    </VBox>
+
+                    <HBox styleClass="notice-bar, clickable" onMouseClicked="#addFriend">
+                        <StackPane styleClass="i18" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M8 7a4 4 0 1 0 8 0a4 4 0 1 0 -8 0 M16 19h6 M19 16v6 M6 21v-2a4 4 0 0 1 4 -4h4"
+                                         scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                            </Group>
+                        </StackPane>
+                        <Label text="Looking for someone else? Add a friend by name or email."
+                               styleClass="bold" HBox.hgrow="ALWAYS" wrapText="true"/>
+                    </HBox>
+                </VBox>
+            </HBox>
+        </VBox>
+    </content>
+</ScrollPane>

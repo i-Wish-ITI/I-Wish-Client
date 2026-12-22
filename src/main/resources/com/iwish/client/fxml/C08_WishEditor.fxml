@@ -1,5 +1,132 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.Group?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
+<?import javafx.scene.control.ToggleGroup?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
-<AnchorPane prefHeight="615.0" prefWidth="856.0" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"/>
+<StackPane styleClass="iw, scrim" prefWidth="856.0" prefHeight="615.0"
+           stylesheets="@../css/theme.css"
+           xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
+           fx:controller="com.iwish.client.controller.WishEditorController">
+    <VBox styleClass="dialog" maxWidth="800.0" maxHeight="565.0" prefWidth="710.0">
+        <!-- Header -->
+        <HBox alignment="TOP_LEFT" spacing="12.0">
+            <padding>
+                <Insets top="24.0" right="24.0" bottom="14.0" left="24.0"/>
+            </padding>
+            <VBox spacing="4.0" HBox.hgrow="ALWAYS">
+                <Label fx:id="headingLabel" text="Add a wish" styleClass="h1"/>
+                <Label fx:id="subtitleLabel"
+                       text="Pick something you'd love, add a note, save. Editing a wish opens this same form."
+                       styleClass="muted, small" wrapText="true"/>
+            </VBox>
+            <Button fx:id="closeButton" styleClass="btn-ghost, btn-icon, btn-sm" onAction="#onCancel">
+                <graphic>
+                    <StackPane styleClass="i16" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M18 6l-12 12 M6 6l12 12"
+                                     scaleX="0.6667" scaleY="0.6667" styleClass="ico"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+        </HBox>
+
+        <!-- Body -->
+        <VBox spacing="14.0" VBox.vgrow="ALWAYS">
+            <padding>
+                <Insets top="0.0" right="24.0" bottom="16.0" left="24.0"/>
+            </padding>
+
+            <!-- Search + category filter chips -->
+            <HBox spacing="8.0" alignment="CENTER_LEFT">
+                <StackPane minWidth="140.0" prefWidth="250.0" HBox.hgrow="SOMETIMES">
+                    <TextField fx:id="searchField" promptText="Search the catalog"
+                               styleClass="search-field" onKeyReleased="#onSearchChanged"/>
+                    <HBox alignment="CENTER_LEFT" mouseTransparent="true" pickOnBounds="false">
+                        <padding>
+                            <Insets left="14.0"/>
+                        </padding>
+                        <StackPane styleClass="i18" mouseTransparent="true">
+                            <Group>
+                                <SVGPath content="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6"
+                                         scaleX="0.75" scaleY="0.75" styleClass="ico, muted-ico"/>
+                            </Group>
+                        </StackPane>
+                    </HBox>
+                </StackPane>
+
+                <fx:define>
+                    <ToggleGroup fx:id="categoryGroup"/>
+                </fx:define>
+                <ToggleButton fx:id="chipAll" text="All" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" selected="true" userData=""/>
+                <ToggleButton fx:id="chipTech" text="Tech" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" userData="Tech"/>
+                <ToggleButton fx:id="chipHome" text="Home" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" userData="Home"/>
+                <ToggleButton fx:id="chipBooks" text="Books" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" userData="Books"/>
+                <ToggleButton fx:id="chipFashion" text="Fashion" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" userData="Fashion"/>
+                <ToggleButton fx:id="chipOther" text="Other" styleClass="filter-chip" minWidth="-Infinity"
+                              toggleGroup="$categoryGroup" userData="Other"/>
+            </HBox>
+
+            <!-- Catalog tiles -->
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS" minHeight="210.0">
+                <content>
+                    <FlowPane fx:id="catalogGrid" hgap="12.0" vgap="12.0">
+                        <padding>
+                            <Insets top="2.0" right="2.0" bottom="6.0" left="2.0"/>
+                        </padding>
+                    </FlowPane>
+                </content>
+            </ScrollPane>
+
+            <!-- Edit-mode price override (hidden when adding) -->
+            <VBox fx:id="priceBox" spacing="6.0" visible="false" managed="false">
+                <Label text="Price (EGP)" styleClass="field-label"/>
+                <TextField fx:id="priceField" promptText="Enter price in EGP"/>
+            </VBox>
+
+            <!-- Note input -->
+            <VBox spacing="6.0">
+                <Label text="Note for friends (optional)" styleClass="field-label"/>
+                <TextField fx:id="noteField" promptText="Colour, size or a link"/>
+            </VBox>
+
+            <!-- Inline error -->
+            <Label fx:id="errorLabel" text="" styleClass="error-text"
+                   wrapText="true" visible="false" managed="false"/>
+        </VBox>
+
+        <!-- Footer -->
+        <HBox styleClass="dialog-footer" alignment="CENTER_LEFT">
+            <Label text="Prices come from the store and can change."
+                   styleClass="muted, small" HBox.hgrow="ALWAYS"/>
+            <Button text="Cancel" styleClass="btn-ghost" onAction="#onCancel"/>
+            <Button fx:id="saveButton" text="Save wish" styleClass="btn-primary" onAction="#onSave">
+                <graphic>
+                    <StackPane styleClass="i18" mouseTransparent="true">
+                        <Group>
+                            <SVGPath content="M5 12l5 5l10 -10"
+                                     scaleX="0.75" scaleY="0.75" styleClass="ico"/>
+                        </Group>
+                    </StackPane>
+                </graphic>
+            </Button>
+        </HBox>
+    </VBox>
+</StackPane>

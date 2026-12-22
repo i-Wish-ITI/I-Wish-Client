@@ -45,7 +45,11 @@ public final class Navigator {
      * and check it still fits 716 x 527 (the smallest window). The empty screens are already that size.
      */
     public static FXMLLoader show(Screen screen) {
+        shown++;
         if (!screen.inShell()) {
+            if (shell != null) {
+                shell.dispose();
+            }
             shell = null; // the next sign in builds a new shell for the new user
             FXMLLoader loader = loader(screen.fxml());
             setScene(load(loader));
@@ -57,10 +61,27 @@ public final class Navigator {
             setScene(load(shellLoader));
             shell = shellLoader.getController();
         }
+        // Title, sidebar and top bar first, so the page can change them while it loads (setSubtitle)
+        shell.enter(screen);
         FXMLLoader loader = loader(screen.fxml());
-        shell.showPage(screen, load(loader));
+        shell.setPage(load(loader));
         stage.setTitle("i-Wish | " + screen.title());
         return loader;
+    }
+
+    private static int shown;
+
+    /**
+     * Counts the screens shown so far. A page keeps the number it was built with, and a late reply
+     * checks {@link #stillOn(int)} before it touches the shell, so it can't write on the next page.
+     */
+    public static int page() {
+        return shown;
+    }
+
+    /** True while the page built with this number is still the one on screen. */
+    public static boolean stillOn(int page) {
+        return page == shown;
     }
 
     /** The shell on screen, or null on Sign in / Register. Use it for the sidebar badges. */
