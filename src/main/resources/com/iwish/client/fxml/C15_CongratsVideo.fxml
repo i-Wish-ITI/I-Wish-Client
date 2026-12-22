@@ -47,8 +47,8 @@
                 <javafx.geometry.Insets top="14.0" right="14.0" bottom="14.0" left="14.0"/>
             </padding>
 
-            <!-- Video area: 483 x 293 matches the 990:600 clip, black behind it -->
-            <StackPane fx:id="videoBox" minWidth="0.0" prefWidth="483.0" maxWidth="Infinity" minHeight="293.0" prefHeight="293.0" maxHeight="293.0" style="-fx-background-color: #000000;">
+            <!-- Video area: 483 x 293, same white as the clip behind it so no bars show -->
+            <StackPane fx:id="videoBox" minWidth="0.0" prefWidth="483.0" maxWidth="Infinity" minHeight="293.0" prefHeight="293.0" maxHeight="293.0" style="-fx-background-color: #FDFDFD;">
 
                 <MediaView fx:id="mediaView" fitHeight="293.0" fitWidth="483.0" preserveRatio="true" smooth="true"/>
 
